@@ -461,6 +461,8 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .yrow.done .yt{color:var(--s)}
 .nexttag{font-size:12px;font-weight:600;color:var(--a);background:var(--a-soft);border-radius:6px;padding:3px 8px;flex:none}
 .yrow .kebab{margin:0}
+.ychk{flex:none;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:flex;border-radius:50%}
+.yrow{transition:opacity .3s,transform .3s,max-height .3s;max-height:120px;overflow:hidden}.yrow.going{opacity:0;transform:translateX(12px);max-height:0;min-height:0}
 .ytog{display:flex;align-items:center;gap:8px;height:44px;background:none;border:0;padding:0;font:inherit;font-weight:600;font-size:15px;color:var(--p);cursor:pointer;align-self:flex-start}
 .ytog svg{transform:rotate(90deg)}.ytog.up svg{transform:rotate(-90deg)}
 .ydiv{height:1px;background:var(--sub);margin:20px 0;flex:none}
@@ -609,7 +611,7 @@ function genPlan(){
 const SUGG=[['Collect 2 more references','Try one more rough idea','Write down what you like so far'],['Make one more rough version','Compare two versions side by side','Note what to fix next'],['Show it to one person','Fix one small thing','Prepare it to share']];
 function suggestStep(pi){const have=new Set(S.plan[pi].steps.map(s=>s.t));return SUGG[Math.min(pi,2)].find(t=>!have.has(t))||'One more small step';}
 const allSteps=()=>S.plan.flatMap((p,pi)=>p.steps.map((s,si)=>({...s,pi,si})));
-const curStep=()=>allSteps()[S.done];
+const curStep=()=>allSteps().find(s=>!s.dn);
 const curPhase=()=>{const c=curStep();return c?c.pi:S.plan.length-1};
 const planHours=()=>allSteps().reduce((a,s)=>a+s.m,0)/60;
 const weeks=()=>Math.max(1,Math.ceil(planHours()/WEEKLY[S.time??1]));
@@ -738,7 +740,7 @@ SC.A5=()=>setup(1,'A4',`<p class="h20">What kind of project is it?</p>${choices(
 SC.A6=()=>setup(2,'A5',`<p class="h20">Where are you with it?</p>${choices('stage',['Just starting','Already started'],'fill')}`,'A7','stage');
 SC.A7=()=>setup(3,'A6',`<p class="h20">Would you like to name this project?</p>${field({bind:'pname',ph:'Poster series'})}`,'A8','pname');
 SC.A8=()=>setup(4,'A7',`<div style="display:flex;flex-direction:column;gap:4px"><p class="h20">How much time do you want to spend working on this project?</p><p class="c13">A rough guess is fine.</p></div>${choices('time',TIMES.map((t,i)=>i<3?`<b>${t}</b><small>/ week</small>`:`<b>${t}</b>`),'time')}`,'!buildplan','time',esc(pname()));
-function f4Inner(){const has=!S.noProject&&S.onbDone&&S.plan.length>0,n=allSteps().length,fin=has&&S.done>=n,f=S.pfilter||0,vis=has&&(f===0||(f===1&&!fin)||(f===2&&fin));
+function f4Inner(){const has=!S.noProject&&S.onbDone&&S.plan.length>0,n=allSteps().length,fin=has&&n>0&&allSteps().every(s=>s.dn),f=S.pfilter||0,vis=has&&(f===0||(f===1&&!fin)||(f===2&&fin));
   const chip=(i,l)=>`<button type="button" class="fchip${f===i?' on':''}" data-pf="${i}">${l}</button>`;
   let card='';
   if(vis){const c=curStep(),{p,dip}=phaseInfo();card=`<div class="plcard" role="button" tabindex="0" data-go="D1"><span class="plthumb" style="background:${coverBg()}"></span><div class="x"><p class="pln">${esc(pname())}</p><p class="plnext">${c?'Next: '+esc(c.t):'All steps done'}</p></div><button type="button" class="kebab" aria-label="Project options" data-go="F4M">${I_DOTS}</button><div class="plprog"><p class="c13m">${fin?`${n} of ${n}`:`${dip} of ${p.steps.length}`} steps done</p>${fin?segs(1,1):segs(p.steps.length,dip)}</div></div>`}
@@ -822,7 +824,7 @@ const I_PENW='<svg width="24" height="24" viewBox="0 0 20 20" fill="none"><path 
 const I_CLOCK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const EB=()=>S.editFrom==='D11'?'D11':'B2';
 const sact=(icon,label,act)=>`<button type="button" class="sact" data-act="${act}">${icon}<span>${label}</span></button>`;
-const phaseInfo=()=>{const pi=curPhase(),p=S.plan[pi],off=S.plan.slice(0,pi).reduce((a,x)=>a+x.steps.length,0);return {pi,p,off,dip:Math.max(0,Math.min(p.steps.length,S.done-off))}};
+const phaseInfo=()=>{const pi=curPhase(),p=S.plan[pi],off=S.plan.slice(0,pi).reduce((a,x)=>a+x.steps.length,0);return {pi,p,off,dip:p.steps.filter(s=>s.dn).length}};
 const stepHint=c=>`${c.m?'About '+fmtDur(c.m):'No set time'} · Phase ${c.pi+1}: ${esc(S.plan[c.pi].name)}. Rough is fine, just get it going.`;
 const histAdd=(t,d,u)=>{(S.hist=S.hist||[]).unshift({t,d,u:u||null,ts:Date.now()});if(S.hist.length>60)S.hist.length=60};
 function routineHome(){
@@ -855,13 +857,22 @@ SC.D13=()=>{const cd=S.cd||(S.cd={c:S.cover??0,n:pname()});return scr(homeInner(
   <div class="lbl"><p class="l14s">Or choose a ready-made image</p><div class="cvopts">${COVERS.map((g,i)=>`<button type="button" class="cvo${cd.c===i?' on':''}" aria-label="Cover ${i+1}" data-cover="${i}" style="background:${g}"></button>`).join('')}</div></div>
   <div class="tf"><span class="l14s">Project name</span><span class="inp"><input data-bind="cd.n" value="${esc(cd.n)}" placeholder="Name your project" autocomplete="off"><button type="button" class="clr" aria-label="Clear" data-act="clearname">${I_XC}</button></span></div>
   ${btn('Save','p','!savecover',' data-req="cd.n"')}${hi()}</div>`,'hassheet')};
+/* steps carry their own done flag (dn), so any step can be checked in Your plan; older saves only had a count */
+function syncDone(){if(!S.plan.length)return;if(S.done>0&&!S.plan.some(p=>p.steps.some(x=>'dn' in x))){let k=S.done;S.plan.forEach(p=>p.steps.forEach(x=>{if(k>0){x.dn=true;k--}}))}S.done=allSteps().filter(x=>x.dn).length}
+function checkStep(pi,si,on){const s=S.plan[pi]?.steps[si];if(!s||!!s.dn===on)return;s.dn=on;
+  if(on){S.pieces.push('s');logAdd('Finished: '+s.t);histAdd('Finished a step',`${s.t} · ${S.plan[pi].name}`)}
+  show('D11');
+  S._undo=()=>{s.dn=!on;if(on){const i=S.pieces.lastIndexOf('s');if(i>=0)S.pieces.splice(i,1);S.log.shift();if(S.hist?.[0]?.t==='Finished a step')S.hist.shift()}show('D11')};
+  toast(on?'Step done · +1 piece in your puzzle':'Step marked as not done','Undo','!undo')}
 function yourPlan(){
-  const cp=curPhase(), op=Array.isArray(S.planOpen)?S.planOpen:(S.planOpen=[cp]);
-  let start=0;
-  const ph=S.plan.map((p,pi)=>{const st=start;start+=p.steps.length;const n=p.steps.length,dn=Math.max(0,Math.min(n,S.done-st)),all=n>0&&dn===n,open=op.includes(pi);
-    const rows=p.steps.map((s,si)=>{const g=st+si,d=g<S.done,nx=g===S.done;return `<div class="yrow${d?' done':''}">${d?I.check(24):I_CIRC}<button type="button" class="yt" data-stepmenu="${pi}-${si}">${esc(s.t)}</button>${nx?'<span class="nexttag">Next</span>':''}<button type="button" class="kebab" aria-label="Step options" data-stepmenu="${pi}-${si}">${I_DOTS}</button></div>`}).join('');
-    const tog=`<button type="button" class="ytog${open?' up':''}" data-yph="${pi}">${I.chev}${open?(all?'Hide finished steps':'Hide steps'):(all?`Show ${n} finished step${n===1?'':'s'}`:`Show ${n} step${n===1?'':'s'}`)}</button>`;
-    return `<div class="yph"><div class="yhd"><p class="h20">${esc(p.name)}</p><span class="ycount">${dn} of ${n} done</span></div>${open?`<div class="yrows">${rows}</div><button type="button" class="ta yadd" data-addstep2="${pi}">${I.plus20}Add step</button>${pi!==cp?tog:''}`:tog}</div>`}).join('<div class="ydiv"></div>');
+  const cur=curStep(), cp=curPhase(), op=Array.isArray(S.planOpen)?S.planOpen:(S.planOpen=[cp]), sd=Array.isArray(S.showDone)?S.showDone:(S.showDone=[]);
+  const ph=S.plan.map((p,pi)=>{const n=p.steps.length,dn=p.steps.filter(x=>x.dn).length,all=n>0&&dn===n,open=op.includes(pi),showD=all||sd.includes(pi);
+    const row=(s,si)=>{const nx=cur&&cur.pi===pi&&cur.si===si;return `<div class="yrow${s.dn?' done':''}">${s.dn?`<button type="button" class="ychk" aria-label="Mark as not done" data-yuncheck="${pi}-${si}">${I.check(24)}</button>`:`<button type="button" class="ychk" aria-label="Mark as done" data-ycheck="${pi}-${si}">${I_CIRC}</button>`}<button type="button" class="yt" data-stepmenu="${pi}-${si}">${esc(s.t)}</button>${nx?'<span class="nexttag">Next</span>':''}<button type="button" class="kebab" aria-label="Step options" data-stepmenu="${pi}-${si}">${I_DOTS}</button></div>`};
+    const rows=p.steps.map((s,si)=>(!s.dn||showD)?row(s,si):'').join('');
+    const pl=k=>`${k} step${k===1?'':'s'}`;
+    const doneTog=!all&&dn>0?`<button type="button" class="ytog${showD?' up':''}" data-ydone="${pi}">${I.chev}${showD?'Hide finished steps':`Show ${dn} finished step${dn===1?'':'s'}`}</button>`:'';
+    const tog=`<button type="button" class="ytog${open?' up':''}" data-yph="${pi}">${I.chev}${open?(all?'Hide finished steps':'Hide steps'):(all?`Show ${dn} finished step${dn===1?'':'s'}`:`Show ${pl(n-dn)}`)}</button>`;
+    return `<div class="yph"><div class="yhd"><p class="h20">${esc(p.name)}</p><span class="ycount">${dn} of ${n} done</span></div>${open?`${doneTog}<div class="yrows">${rows}</div><button type="button" class="ta yadd" data-addstep2="${pi}">${I.plus20}Add step</button>${pi!==cp?tog:''}`:tog}</div>`}).join('<div class="ydiv"></div>');
   return `${sb()}<div class="nb"><div class="l"><button class="ib" type="button" aria-label="back" data-go="D1">${I.back}</button></div><p class="t">Your plan</p><div class="r"><button class="ib" type="button" aria-label="Change history" data-act="hist">${I_CLOCK}</button></div></div><div class="ct yplan">${ph}</div>${hi()}`;
 }
 SC.D11=()=>scr(yourPlan());
@@ -961,7 +972,7 @@ const NOTES={
  C3P:'CHANGED · Tiny Step. Pick several tasks; each has its own duration menu. “Write my own” adds one. “Save tasks” (needs one) or “Skip” → Project home.',
  C2:'CHANGED · Same Tiny Step screen as onboarding, from the home card or Settings. Saved tasks come back selected.',
  D1:'CHANGED · Cover with the project name: pencil → Edit cover, trophy → your puzzle, “Projects” → your projects. Current step card: View plan / Upload result. Tiny step card: Mark as done; ⋮ → change or remove. Recent progress and the puzzle preview are gone (history lives in Your plan › clock).',
- D11:'NEW · Your plan: current phase open, finished and future phases folded. ⋮ on a step → Edit / Split it / Delete. Clock → Change history.',
+ D11:'NEW · Your plan: tap the circle to finish a step; it disappears into “Show N finished steps” (Undo in the toast; tap a finished check to reopen it). Current phase open, finished and future phases folded. ⋮ on a step → Edit / Split it / Delete. Clock → Change history.',
  D12:'NEW · Change history grouped by day. Restore undoes a rename, a duration change, an added or deleted step, the cover or the project name.',
  D13:'NEW · Edit cover: upload an image, delete it, or pick one of 5 ready-made covers; rename the project. Both are logged in Change history.',
  D3:'NEW · Today’s piece is its own short moment when the app opens, not a card on top of home. ⚠ 10 fixed. Reach it with “Next day” below the phone.',
@@ -985,6 +996,7 @@ function show(id){
   if(id==='@next'){ id=RESUME||(S.mode==='return'?'D3':'A1a'); RESUME=null; }
   if(!SC[id]) id='A1';
   SHEET_BASE.B3=EB();
+  syncDone();
   if(!S.plan.length && !S.noProject && /^(B2|B21|B3|B4|D|E|F|G1|C)/.test(id) && id!=='B1'){ if(!S.pname) {S.pname='Poster series';S.ptype=0;S.goal='Finish 3 posters I am proud to show';S.time=1;} S.plan=genPlan(); }
   if(id==='C3P'||id==='C4') {}
   const prev=S.cur; S.cur=id;
@@ -1042,7 +1054,7 @@ const ACTS={
  variant:()=>{S.variant=S.variant?0:1;show('B1');setTimeout(()=>toast('Here’s a different version'),2300)},
  prio:()=>toast('Priorities: coming later in the plan editor'),
  addstep:()=>{const pi=Math.max(S.openPhase,0);S.editIdx=`${pi}-${S.plan[pi].steps.length}`;S.edit={t:suggestStep(pi),m:20,pi};S.adding=true;show('B3')},
- savestep:()=>{S.adding=false;const [pi,si]=S.editIdx.split('-').map(Number);const st=S.plan[pi].steps;const old=st[si];const v={t:S.edit.t.trim(),m:S.edit.m,ed:!old||old.ed||old.t!==S.edit.t.trim()||old.m!==S.edit.m||(S.edit.pi??pi)!==pi};const np=S.edit.pi??pi;
+ savestep:()=>{S.adding=false;const [pi,si]=S.editIdx.split('-').map(Number);const st=S.plan[pi].steps;const old=st[si];const v={t:S.edit.t.trim(),m:S.edit.m,dn:!!old?.dn,ed:!old||old.ed||old.t!==S.edit.t.trim()||old.m!==S.edit.m||(S.edit.pi??pi)!==pi};const np=S.edit.pi??pi;
    if(S.onbDone){const t=v.t;if(!old)histAdd('Added a step',`${t} · ${S.plan[np].name}`,{k:'add',t});else if(np!==pi)histAdd('Moved a step',`${t} · ${S.plan[pi].name} → ${S.plan[np].name}`);else if(old.t!==t)histAdd('Renamed a step',`${old.t} → ${t}`,{k:'ren',t0:old.t,t1:t,m0:old.m});else if(old.m!==v.m)histAdd('Changed a step',`${t} · ${fmtDur(old.m)} → ${fmtDur(v.m)}`,{k:'ren',t0:old.t,t1:t,m0:old.m})}
    if(np!==pi){if(si<st.length)st.splice(si,1);S.plan[np].steps.push(v);if(!openSet().includes(np))openSet().push(np)}else if(si<st.length)st[si]=v;else st.push(v);
    S.edited=true;show(EB());toast(np!==pi?`Step moved to ${esc(S.plan[np].name)}`:'Step saved')},
@@ -1077,7 +1089,7 @@ const ACTS={
  'photo-step':()=>pickFile('step'),
  'photo-upd':()=>pickFile('upd'),
  rmimg:()=>{S.draft.img='';show('E1')},
- stepdone:()=>{const c=curStep();if(!c)return;S.lastDone={t:c.t,photos:S.stepPhotos.length};S.pieces.push('s');logAdd('Finished: '+c.t,S.stepPhotos.at(-1));histAdd('Finished a step',`${c.t} · ${S.plan[c.pi].name}`);S.done++;S.stepPhotos=[];show('D8')},
+ stepdone:()=>{const c=curStep();if(!c)return;S.plan[c.pi].steps[c.si].dn=true;S.lastDone={t:c.t,photos:S.stepPhotos.length};S.pieces.push('s');logAdd('Finished: '+c.t,S.stepPhotos.at(-1));histAdd('Finished a step',`${c.t} · ${S.plan[c.pi].name}`);S.done++;S.stepPhotos=[];show('D8')},
  later:()=>{show('D1');toast('Saved. Pick it up whenever you’re ready.')},
  split:()=>toast('AI would offer 2–4 smaller steps here (US-15)'),
  sharestep:()=>{const d=S.lastDone;S.editAud=false;S.draft={title:'',body:d?d.t+': done.':'',img:S.photos.at(-1)&&d?.photos?S.photos.at(-1):''};show('E1')},
@@ -1115,6 +1127,9 @@ phone.addEventListener('click',e=>{
   const pick=e.target.closest('[data-pick]'); if(pick){S.routine=+pick.dataset.pick;show(S.cur==='C3P'?'C3P':'C3');return}
   const ph=e.target.closest('[data-phase]'); if(ph){const pi=+ph.dataset.phase,o=openSet(),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else{o.push(pi);S.openPhase=pi}show('B2');return}
   const as=e.target.closest('[data-addstep]'); if(as){S.editFrom='B2';S.openPhase=+as.dataset.addstep;ACTS.addstep();return}
+  const yc=e.target.closest('[data-ycheck]'); if(yc){const [pi,si]=yc.dataset.ycheck.split('-').map(Number);yc.innerHTML=I.check(24);yc.closest('.yrow').classList.add('going');setTimeout(()=>checkStep(pi,si,true),RM.matches?0:320);return}
+  const yu=e.target.closest('[data-yuncheck]'); if(yu){const [pi,si]=yu.dataset.yuncheck.split('-').map(Number);checkStep(pi,si,false);return}
+  const ydn=e.target.closest('[data-ydone]'); if(ydn){const pi=+ydn.dataset.ydone,o=S.showDone||(S.showDone=[]),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else o.push(pi);show('D11');return}
   const sm=e.target.closest('[data-stepmenu]'); if(sm){S.stepMenu=sm.dataset.stepmenu;show('D11M');return}
   const yp=e.target.closest('[data-yph]'); if(yp){const pi=+yp.dataset.yph,o=Array.isArray(S.planOpen)?S.planOpen:(S.planOpen=[]),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else o.push(pi);show('D11');return}
   const a2=e.target.closest('[data-addstep2]'); if(a2){S.editFrom='D11';S.openPhase=+a2.dataset.addstep2;ACTS.addstep();return}
