@@ -549,15 +549,15 @@ button.av{border:0;cursor:pointer;font-family:inherit;color:var(--p)}
 .gtitle{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .gtags{display:flex;gap:8px;margin:4px 0}
 .mr2{display:flex;gap:12px;align-items:center}
-.ct.tintro{gap:24px;padding-top:8px}
+.ct.tintro{gap:28px;padding-top:32px;align-items:center;text-align:center}
 .tart{position:relative;height:150px;display:flex;align-items:center;justify-content:center;flex:none}
 .tart .tbig{width:104px;height:104px;border-radius:32px;background:var(--a-soft);color:var(--a);display:flex;align-items:center;justify-content:center;animation:pfresh .6s cubic-bezier(.2,.9,.3,1.3) .1s both}
 .tart .tbig svg{width:48px;height:48px}.tart .tbig svg *{stroke:var(--a)}
 .tart .tdot{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--a);animation:pfresh .5s cubic-bezier(.2,.9,.3,1.3) .35s both}
 .tart .d1{left:calc(50% - 92px);top:14px}.tart .d2{left:calc(50% + 48px);top:92px;animation-delay:.5s}
 .ttl{display:flex;flex-direction:column;gap:6px}.ttl .ov{color:var(--a)}
-.tpts{display:flex;flex-direction:column;gap:16px}
-.tpt{display:flex;gap:14px;align-items:flex-start}
+.tpts{display:flex;flex-direction:column;gap:12px;align-self:stretch;text-align:left}
+.tpt{display:flex;gap:14px;align-items:center}
 .tpt .tic{width:40px;height:40px;border-radius:12px;background:var(--mut);display:flex;align-items:center;justify-content:center;flex:none}
 .tpt .tic svg{width:20px;height:20px}
 @media (prefers-reduced-motion: reduce){.tart .tbig,.tart .tdot{animation:none}}
@@ -878,11 +878,11 @@ function routineBody(onb){
 const I_PIECE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4V7Z"/></svg>';
 SC.C0=()=>{const onb=!S.onbDone;return scr(`${sb()}${nb({l:'back',lgo:onb?'B2':'D1',r:'Skip',rgo:onb?'!finishonb':'D1'})}<div class="ct tintro">
   <div class="tart"><span class="tbig">${I_BATT}</span><span class="tdot d1">2′</span><span class="tdot d2">${I_PIECE}</span></div>
-  <div class="ttl"><p class="ov">Tiny Step</p><p class="h24">For days when the main step feels like too much</p><p class="b15">Low energy happens. A tiny step keeps you close to your project without asking much of you.</p></div>
+  <div class="ttl"><p class="h24">Tiny Step</p><p class="b15">A tiny action for low-energy days.</p></div>
   <div class="tpts">
-    <div class="tpt"><span class="tic">${I_CLOCK}</span><div><p class="l16s">Just 1–5 minutes</p><p class="c13m">Things like opening the file, sorting references or tidying your desk.</p></div></div>
-    <div class="tpt"><span class="tic">${I_BATT}</span><div><p class="l16s">One a day, on your project home</p><p class="c13m">Poko suggests one of your tiny steps each day. Do it or let it go.</p></div></div>
-    <div class="tpt"><span class="tic">${I_PIECE}</span><div><p class="l16s">A puzzle piece each time</p><p class="c13m">Every day you do one, a piece lands in your picture. Missed days don’t count against you.</p></div></div>
+    <div class="tpt"><span class="tic">${I_CLOCK}</span><p class="l16s">1–5 minutes</p></div>
+    <div class="tpt"><span class="tic">${I_BATT}</span><p class="l16s">One a day</p></div>
+    <div class="tpt"><span class="tic">${I_PIECE}</span><p class="l16s">A puzzle piece each time</p></div>
   </div></div>
   <div class="ba">${btn('Choose my tiny steps','p',onb?'C3P':'C1')}</div>${hi()}`)};
 SC.C3P=()=>scr(routineBody(true));
@@ -1136,7 +1136,7 @@ const NOTES={
  D12:'NEW · Change history grouped by day. Restore undoes a rename, a duration change, an added or deleted step, the cover or the project name.',
  D13:'NEW · Edit cover: upload an image, delete it, or pick one of 5 ready-made covers; rename the project. Both are logged in Change history.',
  D3:'CHANGED · Opens as a sheet over home when you mark the tiny step as done: the piece lands in the current picture. “See your puzzle” → Your rewards.',
- C0:'NEW · Onboarding-style page before choosing tiny steps: what they are, one a day, a puzzle piece each time. Shown after “Choose this plan” and from the home card “Choose tiny steps”.',
+ C0:'NEW · Short onboarding-style page before choosing tiny steps: 1–5 minutes, one a day, a puzzle piece each time. Shown after “Choose this plan” and from the home card “Choose tiny steps”.',
  D5A:'Not reached from home any more: “Upload result” now opens New post, and posting finishes the step.',
  D6:'CHANGED · Your rewards (trophy on home). Pictures of 9 pieces, one piece per day with a tiny step; swipe to see earlier pictures. 6 special rewards: earned (purple), in progress (ring), not yet (grey). Settings and “How pieces work” removed.',
  D8:'CHANGED · Steps no longer add puzzle pieces; the card links to special rewards instead.',
