@@ -487,6 +487,26 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .plprog{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
 .pempty{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:200px}
 .btn.newp{gap:8px}.btn.newp svg{width:22px;height:22px}
+/* Dec redesign · rewards */
+.pic{display:grid;grid-template-columns:repeat(3,var(--ps));grid-auto-rows:var(--ps);gap:4px}
+.pc{display:block;border-radius:6px;border:1.5px dashed var(--bd)}
+.pc.on{border:0;background-color:var(--mut)}
+.pc.fresh{animation:pfresh .7s cubic-bezier(.2,.9,.3,1.3) .15s both;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--a)}
+@keyframes pfresh{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.pc.fresh{animation:none}}
+.sheet.piece{gap:20px}.sheet.piece .sh .tr p:empty{visibility:hidden}
+.pfresh{display:flex;justify-content:center;padding:4px 0}
+.ptxt{display:flex;flex-direction:column;gap:6px}
+.ct.rew{gap:20px}
+.pics{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}.pics::-webkit-scrollbar{display:none}
+.picw{scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;flex:none}.picw .pic{margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcard{background:var(--mut);border-radius:12px;padding:8px 8px 12px;display:flex;flex-direction:column;gap:2px}
+.rcard.on{background:var(--a-soft)}
+.rart{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1.15;border-radius:8px;background:#e6e6e6;color:var(--bs);margin-bottom:8px}
+.rcard.on .rart{background:var(--a);color:#fff}
+.rart .ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.rart.sm{width:40px;height:40px;aspect-ratio:auto;margin:0;background:var(--a);color:#fff;flex:none}
 /* hidden test menu (two-finger hold) and the test-mode banner */
 #tmenu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui)}
 #tmenu[hidden],#tbanner[hidden]{display:none}
@@ -660,6 +680,7 @@ function restore(){
   RESUME=S.onbDone?(S.noProject?'F4':'D1'):(back[c]||c||'A1');
 }
 restore();
+{const k=dayKey();S.days=Array.isArray(S.days)?S.days:[];if(!S.days.includes(k))S.days.push(k);}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---------- building blocks ---------- */
@@ -845,7 +866,7 @@ function homeInner(toast){
   <div class="cnav"><button type="button" class="cback" data-go="F4">${I_BACKW}Projects</button><button type="button" class="ib" aria-label="Edit cover" data-act="editcover">${I_PENW}</button></div>
   <div class="ctitle"><p>${esc(pname())}</p><button type="button" class="trophy" aria-label="Your puzzle" data-go="D6">${I_TROPHY}</button></div></div>
   <div class="hsheet">${projCard()}${routineHome()}</div></div>${tabbar('project')}${hi()}
-  ${toast==='routine'?`<div class="toast" data-toast><span class="m">Saved. +1 piece in your puzzle</span><b data-act="undoroutine">Undo</b></div>`:''}
+  ${toast==='routine'?`<div class="toast" data-toast><span class="m">Tiny step done</span><b data-act="undoroutine">Undo</b></div>`:''}
   ${toast==='piece'?`<div class="toast" data-toast><span class="m">1 piece added to your puzzle</span><b${go('D6')}>View</b></div>`:''}`;
 }
 function home(toast){return scr(homeInner(toast))}
@@ -863,7 +884,7 @@ function checkStep(pi,si,on){const s=S.plan[pi]?.steps[si];if(!s||!!s.dn===on)re
   if(on){S.pieces.push('s');logAdd('Finished: '+s.t);histAdd('Finished a step',`${s.t} · ${S.plan[pi].name}`)}
   show('D11');
   S._undo=()=>{s.dn=!on;if(on){const i=S.pieces.lastIndexOf('s');if(i>=0)S.pieces.splice(i,1);S.log.shift();if(S.hist?.[0]?.t==='Finished a step')S.hist.shift()}show('D11')};
-  toast(on?'Step done · +1 piece in your puzzle':'Step marked as not done','Undo','!undo')}
+  toast(on?'Step done':'Step marked as not done','Undo','!undo')}
 function yourPlan(){
   const cur=curStep(), cp=curPhase(), op=Array.isArray(S.planOpen)?S.planOpen:(S.planOpen=[cp]), sd=Array.isArray(S.showDone)?S.showDone:(S.showDone=[]);
   const ph=S.plan.map((p,pi)=>{const n=p.steps.length,dn=p.steps.filter(x=>x.dn).length,all=n>0&&dn===n,open=op.includes(pi),showD=all||sd.includes(pi);
@@ -889,8 +910,38 @@ function histRestore(i){const h=(S.hist||[])[i];if(!h||!h.u||h.r)return;const u=
   else if(u.k==='cover'){S.cover=u.c}
   else if(u.k==='name'){S.pname=u.n}
   h.r=true;show('D12');toast('Restored')}
-SC.D3=()=>scr(`${sb()}<div class="ct center" style="padding-top:80px">${ill('Puzzle piece',160,160)}<p class="h24">Today’s piece is here</p><p class="b15">Thanks for stopping by. Any day counts — there’s no streak.</p></div>
-  <div class="ba">${btn('Add to my puzzle','p','!addpiece')}${btn('Not now','t','D1')}</div>${hi()}`);
+/* Dec redesign · rewards: one puzzle piece a day for a tiny step; pictures of 9 pieces; 6 special rewards */
+const tinyPieces=()=>S.pieces.filter(k=>k==='r').length;
+const I_SHARE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const I_IMG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6" fill="currentColor" stroke="none"/></svg>';
+/* one picture = 3×3 pieces; a filled piece shows its slice of the picture */
+function picture(idx,filled,size,fresh){const bg=COVERS[idx%COVERS.length];
+  return `<div class="pic" style="--ps:${size}px">${Array.from({length:9},(_,i)=>i<filled?`<i class="pc on${fresh&&i===filled-1?' fresh':''}" style="background:${bg};background-size:300% 300%;background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></i>`:'<i class="pc"></i>').join('')}</div>`}
+SC.D3=()=>{const r=tinyPieces(),n=Math.max(0,Math.floor((r-1)/9)),f=r-n*9;return scr(homeInner()+scrim()+`<div class="sheet piece">${sheetHead('','D1')}
+  <div class="pfresh">${picture(n,Math.max(f,0),56,true)}</div>
+  <div class="ptxt"><p class="h20">Today’s piece is in your puzzle!</p><p class="b15">Thanks for your tiny step today. Each day you do one adds a piece to your puzzle.</p></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${btn('See your puzzle','p','D6')}${ta('Share your progress','E1',I_SHARE)}</div>${hi()}</div>`,'hassheet')};
+function rewardList(){
+  const st=allSteps(),days=(S.days||[]).length;
+  const phaseBest=S.plan.reduce((a,p)=>Math.max(a,p.steps.length?p.steps.filter(x=>x.dn).length/p.steps.length:0),0);
+  const gaps=(S.days||[]).map(k=>new Date(k.replace(/-/g,'/')).getTime()).sort((a,b)=>a-b).some((t,i,a)=>i&&t-a[i-1]>=3*864e5);
+  const edited=S.edited||S.split||(S.hist||[]).some(h=>/step$/.test(h.t)&&!/^Finished/.test(h.t));
+  return [
+    ['First step','You finished your first next step.',st.some(x=>x.dn)?1:null],
+    ['First thing you made','You uploaded your first result.',S.photos.length?1:null],
+    ['Phase done','Finish a phase of your plan.',phaseBest],
+    ['30 days with your project','Any day counts — there’s no streak.',Math.min(1,days/30)],
+    ['Back to it','Come back to your project after a pause.',gaps?1:null],
+    ['Your plan, your way','Edit or split a step in your plan.',edited?1:null]];
+}
+const ring=v=>`<svg class="ring" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#E0E0E0" stroke-width="3"/><circle cx="22" cy="22" r="18" fill="none" stroke="#6A3DE8" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(113.1*v).toFixed(1)} 200" transform="rotate(-90 22 22)"/></svg>`;
+SC.D6=()=>{const r=tinyPieces(),cur=Math.floor(r/9),pics=[[cur,r-cur*9]];for(let i=cur-1;i>=0;i--)pics.push([i,9]);
+  const R=rewardList(),got=R.filter(x=>x[2]===1).length;
+  return scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Your rewards'})}<div class="ct rew">
+  <div style="display:flex;flex-direction:column;gap:4px"><p class="h20">${esc(pname())}</p><p class="c13m">One piece for each day you do a tiny step</p></div>
+  <div class="pics">${pics.map(([i,f])=>`<div class="picw">${picture(i,f,66)}<p class="l14m">Picture ${i+1}</p><p class="c12">${f} of 9 pieces</p></div>`).join('')}</div>
+  <div style="display:flex;flex-direction:column;gap:2px"><p class="l16s">Special rewards <span class="c12" style="font-weight:400">${got} of ${R.length}</span></p><p class="c13m">For moments that matter in your project</p></div>
+  <div class="rgrid">${R.map(([t,d,v])=>{const on=v===1,prog=v!=null&&v>0&&v<1;return `<div class="rcard${on?' on':''}"><span class="rart">${prog?ring(v):''}${I_IMG}</span><p class="l14s">${t}</p><p class="c12">${d}</p></div>`}).join('')}</div></div>${hi()}`)};
 SC.D4=()=>home('piece');
 const stepHead=(c)=>`<p class="ov">Phase ${c.pi+1} · ${esc(S.plan[c.pi].name)}</p><p class="h24">${esc(c.t)}</p><p class="c13m">${fmtMin(c.m).replace('~','≈')} · Suggested by your plan</p>`;
 SC.D5A=()=>{const c=curStep();return scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Step'})}<div class="ct">${stepHead(c)}
@@ -898,10 +949,10 @@ SC.D5A=()=>{const c=curStep();return scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Step
   ${ta('Too big? Split it','!split',I.pencil)}</div><div class="ba">${btn('Mark step as done','p','!stepdone')}</div>${hi()}`)};
 SC.D5=()=>{const c=curStep();const ph=S.stepPhotos;return scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Step'})}<div class="ct">${stepHead(c)}
   <div style="display:flex;flex-direction:column;gap:12px;width:100%"><p class="l15s">What did you make? (optional)</p><div class="thumbs">${ph.map((u,i)=>`<i class="${i===ph.length-1?'new':''}" style="background-image:url(${u})"></i>`).join('')}<button type="button" class="addt" data-act="photo-step">${I.plus}Add</button></div>
-  <div class="card m" style="flex-direction:row;gap:12px;align-items:center;padding:16px">${tile('p','width:40px;height:40px',ph.at(-1))}<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p class="l15s">Your photo is now a puzzle tile</p><p class="c13">It’s in your puzzle. Only you can see it.</p></div>${ta('View','D6')}</div></div></div>
+  <div class="card m" style="flex-direction:row;gap:12px;align-items:center;padding:16px">${tile('p','width:40px;height:40px',ph.at(-1))}<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p class="l15s">Saved with this step</p><p class="c13">Only you can see it. Your first one earns a special reward.</p></div>${ta('Rewards','D6')}</div></div></div>
   <div class="ba">${btn('Mark step as done','p','!stepdone')}</div>${hi()}`)};
 SC.D8=()=>{const d=S.lastDone||{t:'Step'},nx=curStep();return scr(`${sb()}${nb({})}<div class="ct center" style="padding-top:24px">${ill('Small calm celebration',160,160)}<p class="h24">${esc(d.t)}: done.</p><p class="b15">${d.photos?`You added ${d.photos} photo${d.photos>1?'s':''} of what you made. That’s a real step forward.`:'One more step behind you. That’s a real step forward.'}</p>
-  <div class="card m" style="flex-direction:row;gap:12px;align-items:center">${tile('s','width:40px;height:40px')}${d.photos?tile('p','width:40px;height:40px',S.photos.at(-1)):''}<div style="flex:1;display:flex;flex-direction:column;gap:2px;text-align:left"><p class="ov">Added to your puzzle</p><p class="l15s">+1 step piece${d.photos?' · +'+d.photos+' photo tile'+(d.photos>1?'s':''):''}</p><p class="c13m">${S.pieces.length} of 24 pieces</p></div></div>
+  <button type="button" class="card m" style="flex-direction:row;gap:12px;align-items:center;border:0;cursor:pointer;font:inherit;color:inherit;width:100%" data-go="D6"><span class="rart sm">${I_IMG}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px;text-align:left"><p class="ov">Special rewards</p><p class="l15s">${rewardList().filter(x=>x[2]===1).length} of 6 earned</p></div>${I.chev}</button>
   ${nx?summary('Up next',esc(nx.t),`${fmtMin(nx.m).replace('~','≈')} · Phase ${nx.pi+1} · ${esc(S.plan[nx.pi].name)}`):''}</div>
   <div class="ba">${btn('Back to my project','p','D1')}${btn('Share this progress','t','!sharestep')}</div>${hi()}`)};
 const legend=(k,n,h)=>`<div class="legend-row">${tile(k,'width:28px;height:28px')}<div style="display:flex;flex-direction:column"><p class="l14s">${n}</p><p class="c13">${h}</p></div></div>`;
@@ -911,7 +962,6 @@ function puzzleBody(){
   return `${sb()}${nb({l:'back',lgo:'D1',t:'Your puzzle',ricon:'settings',rgo:'D7'})}<div class="ct"><div style="display:flex;flex-direction:column;gap:4px"><p class="h20">${esc(pname())}</p><p class="l14m" style="color:var(--s)">${S.pieces.length} of 24 pieces · it fills as your project moves</p></div>
   <div style="display:flex;flex-direction:column;gap:6px;width:100%">${rows}</div>${ta('How do I earn pieces?','D61',I.info)}</div>${hi()}`;
 }
-SC.D6=()=>scr(puzzleBody());
 SC.D61=()=>scr(`${sb()}${nb({l:'back',lgo:'D6',t:'How pieces work'})}<div class="ct"><div style="display:flex;flex-direction:column;gap:8px;width:100%"><p class="l15s">Every piece comes from something you did</p>${legend('s','Step piece','Finish a step')}${legend('p','Photo tile','Add what you made · once per step')}${legend('r','Tiny Step piece','Do a Tiny Step · once a day')}${legend('v','Visit piece','Open your project · once a day')}</div>
   ${info('Pieces never disappear. Missing a day costs nothing.')}</div>${hi()}`);
 SC.D7=()=>scr(puzzleBody()+scrim()+`<div class="sheet">${sheetHead('Rewards','D6')}${setRow('Puzzle and pieces','Show the puzzle and earn pieces for your work.','on','puz')}${setRow('Celebration animations','Turned off automatically when Reduce Motion is on.','on','cel')}${setRow('Daily piece reminder','Off by default. We never notify you about missed days.','off','rem')}
@@ -946,7 +996,7 @@ const ROWS=[
  ['A','Onboarding & sign-in','Intro → Welcome → Google → project setup (or Skip)',[['A0','App launch'],['A1a','Intro 1 · the loop',1],['A1b','Intro 2 · Bits',1],['A1c','Intro 3 · the puzzle',1],['A1','Welcome / sign-in'],['A2','Pick a Google account'],['A2b','Google · other account'],['A3','Your name (guests only)'],['A4','Let’s set up your project'],['A5','Project type'],['A6','Project stage',1],['A7','Name project'],['A8','Time per week'],['F4','Your projects — none yet']]],
  ['B','AI plan','Generating → review → edit → Tiny Steps',[['B1','Building the plan'],['B2','Plan review',1],['B3','Edit step (sheet)',1],['C3P','Pick Tiny Steps (onboarding)',1]]],
  ['C','Tiny Step setup','From the Tiny Step card on home or Settings',[['C1','Suggestions loading'],['C2','Tiny Step suggestions'],['C3','Tiny Steps selected',1],['C4','Write my own (sheet)']]],
- ['D','Project home & rewards','Daily loop: step, Tiny Step, today’s piece, puzzle',[['D1','Project home',1],['D13','Edit cover (sheet)',1],['D14','Tiny step menu (sheet)',1],['D11','Your plan',1],['D11M','Step menu (sheet)',1],['D12','Change history',1],['D2','Home — Tiny Step done'],['D3','Today’s piece',1],['D4','Home — piece added'],['D5A','Step detail'],['D5','Step — photo tile earned'],['D8','Step done'],['D6','Your puzzle'],['D61','How pieces work',1],['D7','Reward settings (sheet)']]],
+ ['D','Project home & rewards','Daily loop: step, Tiny Step, today’s piece, puzzle',[['D1','Project home',1],['D13','Edit cover (sheet)',1],['D14','Tiny step menu (sheet)',1],['D11','Your plan',1],['D11M','Step menu (sheet)',1],['D12','Change history',1],['D3','Today’s piece (sheet)',1],['D2','Home — Tiny Step done'],['D6','Your rewards',1],['D5A','Step detail'],['D5','Step — photo added'],['D8','Step done',1]]],
  ['E','Share progress','Write what you made → who sees it → timeline',[['E1','New update'],['E31','Who can see it',1],['E5','Project updates']]],
  ['F','Profile, settings & community','',[['F1','Profile'],['F2','Project page'],['F3','Configuration'],['G1','Community']]]];
 const NAMES={};ROWS.forEach(r=>r[3].forEach(s=>NAMES[s[0]]=s));
@@ -975,9 +1025,10 @@ const NOTES={
  D11:'NEW · Your plan: tap the circle to finish a step; it disappears into “Show N finished steps” (Undo in the toast; tap a finished check to reopen it). Current phase open, finished and future phases folded. ⋮ on a step → Edit / Split it / Delete. Clock → Change history.',
  D12:'NEW · Change history grouped by day. Restore undoes a rename, a duration change, an added or deleted step, the cover or the project name.',
  D13:'NEW · Edit cover: upload an image, delete it, or pick one of 5 ready-made covers; rename the project. Both are logged in Change history.',
- D3:'NEW · Today’s piece is its own short moment when the app opens, not a card on top of home. ⚠ 10 fixed. Reach it with “Next day” below the phone.',
+ D3:'CHANGED · Opens as a sheet over home when you mark the tiny step as done: the piece lands in the current picture. “See your puzzle” → Your rewards.',
  D5A:'Live: “Add” opens the photo picker; the photo becomes a tile in the puzzle.',
- D6:'CHANGED · The puzzle screen shows only the puzzle. “How you earn pieces” moved to D6.1.',
+ D6:'CHANGED · Your rewards (trophy on home). Pictures of 9 pieces, one piece per day with a tiny step; swipe to see earlier pictures. 6 special rewards: earned (purple), in progress (ring), not yet (grey). Settings and “How pieces work” removed.',
+ D8:'CHANGED · Steps no longer add puzzle pieces; the card links to special rewards instead.',
  D61:'NEW · Moved here from the puzzle screen.',
  E1:'CHANGED · One field “What did you make?” plus a photo: no title, no project header, no tags.\n⚠ 12 · Entry points: step celebration and timeline. Still none from home.',
  E31:'NEW · Who sees the update is its own step: Only me / My circle / Public, private by default (US-33).',
@@ -991,9 +1042,9 @@ const FLOW={A0:[['App loaded (auto)','@next']],B1:[['Plan generated (auto)','B2'
 const phone=document.getElementById('phone'), wrap=document.getElementById('wrap');
 const fileIn=document.getElementById('file');
 let timer=null, toastT=null;
-const SHEET_BASE={D13:'D1',D14:'D1',D11M:'D11',F4M:'F4',B21:'B2',B3:'B2',C4:'C3',D7:'D6',A2:'A1'};
+const SHEET_BASE={D3:'D1',D13:'D1',D14:'D1',D11M:'D11',F4M:'F4',B21:'B2',B3:'B2',C4:'C3',D7:'D6',A2:'A1'};
 function show(id){
-  if(id==='@next'){ id=RESUME||(S.mode==='return'?'D3':'A1a'); RESUME=null; }
+  if(id==='@next'){ id=RESUME||(S.mode==='return'?'D1':'A1a'); RESUME=null; }
   if(!SC[id]) id='A1';
   SHEET_BASE.B3=EB();
   syncDone();
@@ -1082,16 +1133,16 @@ const ACTS={
  savebits:()=>{const sel=bitSel();S.bits=bitItems().filter(b=>sel.includes(b.k));if(!S.bits.length)return;S.routine=0;ACTS.finishonb()},
  'nudge-0':()=>{S.nudge=false;show('C4')}, 'nudge-1':()=>{S.nudge=true;show('C4')},
  closesheet:()=>{const b=S.cur==='C4'?(S.onbDone?'C3':'C3P'):SHEET_BASE[S.cur]; if(b) show(b)},
- routinedone:()=>{S.routineDone=true;S.pieces.push('r');logAdd('Tiny Step: '+routineNow().t.replace(/^./,c=>c.toLowerCase()));show('D2')},
+ routinedone:()=>{S.routineDone=true;S.pieces.push('r');logAdd('Tiny Step: '+routineNow().t.replace(/^./,c=>c.toLowerCase()));show('D3')},
  undoroutine:()=>{if(!S.routineDone)return;S.routineDone=false;const i=S.pieces.lastIndexOf('r');if(i>=0)S.pieces.splice(i,1);S.log.shift();show('D1')},
- nextday:()=>{S.routineDone=false;S.log.forEach(l=>{l.n=0;if(l.d==='Just now')l.d='Yesterday'});show('D3')},
+ nextday:()=>{S.routineDone=false;S.log.forEach(l=>{l.n=0;if(l.d==='Just now')l.d='Yesterday'});const d=new Date(Date.now()+864e5*((S.dayShift=(S.dayShift||0)+1)));const k=dayKey(d.getTime());(S.days=S.days||[]).includes(k)||S.days.push(k);show('D1');toast('A new day: your tiny step is open again')},
  addpiece:()=>{S.pieces.push('v');show('D4')},
  'photo-step':()=>pickFile('step'),
  'photo-upd':()=>pickFile('upd'),
  rmimg:()=>{S.draft.img='';show('E1')},
  stepdone:()=>{const c=curStep();if(!c)return;S.plan[c.pi].steps[c.si].dn=true;S.lastDone={t:c.t,photos:S.stepPhotos.length};S.pieces.push('s');logAdd('Finished: '+c.t,S.stepPhotos.at(-1));histAdd('Finished a step',`${c.t} · ${S.plan[c.pi].name}`);S.done++;S.stepPhotos=[];show('D8')},
  later:()=>{show('D1');toast('Saved. Pick it up whenever you’re ready.')},
- split:()=>toast('AI would offer 2–4 smaller steps here (US-15)'),
+ split:()=>{S.split=true;toast('AI would offer 2–4 smaller steps here (US-15)')},
  sharestep:()=>{const d=S.lastDone;S.editAud=false;S.draft={title:'',body:d?d.t+': done.':'',img:S.photos.at(-1)&&d?.photos?S.photos.at(-1):''};show('E1')},
  newupdate:()=>{S.editAud=false;S.draft={title:'',body:'',img:''};show('E1')},
  publish:()=>{const aud=AUD[S.audience][0];if(S.editAud){S.updates[0].aud=S.audience;S.editAud=false;show('E5');toast(`Now visible to: ${aud}`);return}
