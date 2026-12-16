@@ -368,6 +368,19 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .ct > .ill.flexill{flex:0 1 340px;height:auto!important;min-height:120px}
 
 /* installed on the home screen: keep the tab bar clear of the iPhone home indicator */
+/* hidden test menu (two-finger hold) and the test-mode banner */
+#tmenu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui)}
+#tmenu[hidden],#tbanner[hidden]{display:none}
+.tm-sheet{background:#fff;color:#1a1a1a;width:min(100%,430px);max-height:85%;overflow:auto;border-radius:16px 16px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;color-scheme:light}
+.tm-sheet h2{font-size:17px;line-height:24px;margin:0}
+.tm-sheet p{margin:0 0 4px;font-size:13px;line-height:18px;color:#5c5c5c}
+.tm-sheet button{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #e0e0e0;background:#fff;font-size:15px;line-height:20px;font-weight:500;color:#1a1a1a;cursor:pointer}
+.tm-sheet button small{display:block;font-weight:400;color:#757575;font-size:12.5px;line-height:17px;margin-top:2px}
+.tm-sheet button.danger{color:#c62828}
+.tm-sheet button.close{text-align:center;border:0;background:#f2f2f2;margin-top:4px}
+.tm-list h3{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#757575;margin:10px 0 0}
+#tbanner{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:9999;background:rgba(26,26,26,.92);color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:600 12.5px/18px var(--ui);display:flex;gap:10px;align-items:center;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#tbanner button{border:0;border-radius:999px;background:#6a3de8;color:#fff;padding:6px 12px;font:600 12.5px/18px var(--ui);cursor:pointer}
 @media (display-mode:standalone){html:has(body.solo.narrow){padding-bottom:env(safe-area-inset-bottom,0px)!important}}
 </style></head><body>
 <div class="app">
@@ -499,8 +512,10 @@ const SAVE_KEY='poko.data.v1', IMG_KEY='poko.img.v1';
 const dayKey=(t=Date.now())=>{const d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const ago=ts=>{const a=new Date(),b=new Date(ts);a.setHours(0,0,0,0);b.setHours(0,0,0,0);const n=Math.round((a-b)/864e5);return n<=0?'Today':n===1?'Yesterday':n<7?`${n} days ago`:new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 let RESUME=null, saveWarned=false, saveT;
+let frozen=false; // test mode from the hidden menu: nothing is saved
 /* photos are stored once each (the same photo can appear in the log, a step and an update) */
 function save(){
+  if(frozen) return;
   try{
     const {_undo,fileCtx,...keep}=S; keep.savedDay=dayKey();
     const imgs=[], idx=new Map();
@@ -930,6 +945,43 @@ addEventListener('mousemove',e=>{if(!curOn)return;curEl.style.transform=`transla
 document.addEventListener('mouseleave',()=>curEl.classList.remove('vis'));
 addEventListener('mousedown',e=>{if(!curOn)return;curEl.classList.add('down');const r=document.createElement('i');r.className='ripple';const t=`translate(${e.clientX}px,${e.clientY}px)`;r.style.setProperty('--t',t);r.style.transform=t;document.body.appendChild(r);setTimeout(()=>r.remove(),600)});
 addEventListener('mouseup',()=>curEl.classList.remove('down'));
+
+/* ---------- hidden test menu: hold two fingers on the screen for a second (T on a computer) ---------- */
+const CP_KEY='poko.cp.data.v1', CP_IMG='poko.cp.img.v1', CP_TIME='poko.cp.time';
+const tm=document.createElement('div'); tm.id='tmenu'; tm.hidden=true; document.body.appendChild(tm);
+const tb=document.createElement('div'); tb.id='tbanner'; tb.hidden=true; tb.innerHTML='<span>Modo prueba · no se guarda nada</span><button type="button" data-t="exit">Salir</button>'; document.body.appendChild(tb);
+const lsGet=k=>localStorage.getItem(k);
+function cpInfo(){const t=+lsGet(CP_TIME);return t?new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):null}
+function tmMain(){const cp=cpInfo();tm.innerHTML=`<div class="tm-sheet" role="dialog" aria-label="Menú de pruebas"><h2>Menú de pruebas</h2><p>${frozen?'Estás en modo prueba: nada de lo que hagas se guarda.':'Tus datos no cambian salvo que lo elijas aquí.'}</p>
+${frozen?`<button type="button" data-t="exit">Salir del modo prueba<small>Vuelves a tus datos tal como estaban</small></button>`:''}
+<button type="button" data-t="screens">Ver cualquier pantalla<small>Modo prueba: tus datos no se tocan</small></button>
+<button type="button" data-t="replay">Repetir desde el principio<small>Modo prueba: empiezas de cero sin perder tus datos</small></button>
+${frozen?'':`<button type="button" data-t="cpsave">Guardar punto de control<small>${cp?'Sustituye al del '+cp:'Una copia de cómo está todo ahora'}</small></button>
+${cp?`<button type="button" data-t="cpload">Volver al punto de control<small>Del ${cp}. Lo que hiciste después se pierde</small></button>`:''}
+<button type="button" class="danger" data-t="reset">Borrar todo y empezar de cero<small>No se puede deshacer</small></button>`}
+<button type="button" class="close" data-t="close">Cerrar</button></div>`;}
+function tmScreens(){tm.innerHTML=`<div class="tm-sheet tm-list" role="dialog" aria-label="Ver pantalla"><h2>Ver pantalla</h2><p>Modo prueba: tus datos no se tocan.</p>${ROWS.map(r=>`<h3>${esc(r[0])} · ${esc(r[1])}</h3>${r[3].map(s=>`<button type="button" data-jumpto="${s[0]}">${esc(s[1])}</button>`).join('')}`).join('')}<button type="button" class="close" data-t="main">Atrás</button></div>`;tm.firstElementChild.scrollTop=0}
+const openTest=()=>{tmMain();tm.hidden=false}, closeTest=()=>{tm.hidden=true};
+function freeze(){if(!frozen){save();frozen=true;tb.hidden=false}}
+function reloadSaved(){frozen=true;location.reload()}
+tm.addEventListener('click',e=>{
+  if(e.target===tm){closeTest();return}
+  const j=e.target.closest('[data-jumpto]'); if(j){freeze();closeTest();jump(j.dataset.jumpto);return}
+  const b=e.target.closest('[data-t]'); if(!b) return; const t=b.dataset.t;
+  if(t==='close') closeTest();
+  else if(t==='main') tmMain();
+  else if(t==='screens') tmScreens();
+  else if(t==='replay'){freeze();closeTest();RESUME=null;S=fresh();show('A0')}
+  else if(t==='exit') reloadSaved();
+  else if(t==='cpsave'){save();try{localStorage.setItem(CP_KEY,lsGet(SAVE_KEY)||'');localStorage.setItem(CP_IMG,lsGet(IMG_KEY)||'[]');localStorage.setItem(CP_TIME,String(Date.now()));closeTest();toast('Punto de control guardado')}catch(err){alert('No hay espacio en el móvil para guardar el punto de control.')}}
+  else if(t==='cpload'){if(!confirm('¿Volver al punto de control? Lo que hayas hecho después se perderá.'))return;try{localStorage.setItem(SAVE_KEY,lsGet(CP_KEY)||'');localStorage.setItem(IMG_KEY,lsGet(CP_IMG)||'[]')}catch(err){}reloadSaved()}
+  else if(t==='reset'){closeTest();ACTS.resetall()}
+});
+tb.addEventListener('click',e=>{if(e.target.closest('[data-t="exit"]'))reloadSaved()});
+let lpT=null;
+addEventListener('touchstart',e=>{clearTimeout(lpT);if(e.touches.length===2)lpT=setTimeout(()=>{if(tm.hidden)openTest()},800)},{passive:true});
+['touchend','touchcancel'].forEach(n=>addEventListener(n,()=>clearTimeout(lpT),{passive:true}));
+addEventListener('keydown',e=>{if((e.key==='t'||e.key==='T')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){tm.hidden?openTest():closeTest()}});
 
 /* scale the phone to fit */
 let solo=false;
