@@ -395,6 +395,30 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .choice.on{background:var(--mut);border:1.5px solid var(--p)}
 .choice .ci{display:flex;flex-direction:row;align-items:center;gap:10px}.choice .ci svg{width:22px;height:22px}
 .choices.time .choice{min-height:72px}.choice b{font-weight:600;font-size:16px}.choice small{font-size:12px;color:var(--s)}
+/* Dec redesign · plan: numbered phases on a rail, several open at once, edit-step sheet */
+.plan{border:1px solid var(--sub);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.pph{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px}
+.prail{display:flex;flex-direction:column;align-items:center}
+.prail b{flex:1;width:2px;background:var(--sub);min-height:18px}.pph.last .prail b{display:none}
+.pnode{width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.pbody{padding-bottom:18px;min-width:0}.pph.last .pbody{padding-bottom:0}
+.phd{display:flex;align-items:center;gap:8px;min-height:24px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.phd .n{flex:1;font-weight:600;font-size:16px;line-height:22px}.phd .c{font-size:13px;color:var(--s)}
+.phd .chv{transform:rotate(90deg);flex:none}.phd .chv.up{transform:rotate(-90deg)}
+.psteps{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pst{display:flex;align-items:flex-start;gap:8px;width:100%;background:none;border:0;padding:0 0 0 6px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.pst .x{flex:1;display:flex;flex-direction:column;min-width:0}.pst .t{font-size:15px;line-height:20px}.pst .m{font-size:13px;line-height:18px;color:var(--s)}
+.pst svg{width:18px;height:18px;flex:none;opacity:.7;margin-top:1px}
+.addst{margin-top:14px;height:34px;width:100%;border:1px dashed var(--bd);border-radius:8px;background:none;display:flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:15px;color:var(--s);cursor:pointer}
+.addst svg{width:20px;height:20px}
+.ba.two{flex-direction:row}.ba.two .btn{flex:1;min-width:0;padding:0 12px}
+.btn.s.lite2{border:1px solid var(--bs)}
+.prow{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.prow .l{flex:1;font-weight:600;font-size:14px}.prow .v{font-size:14px;color:var(--s)}
+.inp .clr{flex:none;border:0;background:none;padding:0;display:flex;cursor:pointer}
+.chip.on.blk{background:var(--p);border-color:var(--p);color:#fff}
+.sheetact{display:flex;gap:12px;align-items:center}.sheetact .btn{flex:1}
+.trash{flex:none;width:52px;height:52px;border:1.5px solid var(--p);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 /* hidden test menu (two-finger hold) and the test-mode banner */
 #tmenu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui)}
 #tmenu[hidden],#tbanner[hidden]{display:none}
@@ -503,7 +527,7 @@ function goalParts(){
   if(n===1) plural=noun;
   return {n,x:noun,xs:plural};
 }
-const fmtMin=m=>m<60?`~ ${m} min`:`~ ${Math.round(m/30)/2} h`;
+const fmtMin=m=>!m?'Free':m<60?`~ ${m} min`:`~ ${Math.round(m/30)/2} h`;
 function genPlan(){
   const t=S.ptype??5, g=goalParts(), k=SCALE[S.time??1]*(S.light?.75:1);
   const x1=g.n>=2?`${g.x} #1`:`the ${g.x}`, x2=g.n>=2?`${g.x} #2`:`the ${g.x}, second pass`;
@@ -652,26 +676,34 @@ SC.F4=()=>scr(`${sb()}<div class="ct p16"><div style="display:flex;gap:12px;alig
 
 /* B · AI plan */
 const planStp=()=>`<div class="stp"><p class="ov">Your plan</p></div>`;
-SC.B1=()=>scr(`${sb()}${nb({l:'back',lgo:'A8',t:esc(pname())})}<div class="ct g12"><p class="h24">Building your plan…</p><p class="b15">Based on your ${esc(typeLabel().toLowerCase())} and ${timeTxt()}.</p>
+SC.B1=()=>scr(`${sb()}${nb({t:esc(pname())})}<div class="ct g12"><p class="h24">Building your plan…</p><p class="b15">Based on your ${esc(typeLabel().toLowerCase())} and ${timeTxt()}.</p>
   <div style="display:flex;gap:10px;align-items:center">${I.spinner}<p class="l14m">Usually takes a few seconds</p></div>${[0,1,2].map(()=>`<div class="sk"><i style="width:200px"></i><i style="width:140px"></i><i style="width:240px"></i></div>`).join('')}</div>
   <div class="ba">${btn('Cancel','s','A8')}</div>${hi()}`);
+/* durations as the plan shows them: 20 min · 1 hour · 2 hours · Free */
+const fmtDur=m=>!m?'Free':m<60?`${m} min`:m%60===0?(m===60?'1 hour':`${m/60} hours`):`${Math.floor(m/60)} h ${m%60} min`;
+const openSet=()=>Array.isArray(S.openSet)?S.openSet:(S.openSet=[0]);
 function planBase(){
-  const n=allSteps().length;
-  const step=(s,pi,si,isFirst)=>`<button type="button" class="ps" data-edit="${pi}-${si}" style="background:none;border:0;cursor:pointer;font-family:inherit;color:inherit;text-align:left">${I.radioOff}<span class="x"><p class="l14m">${esc(s.t)}</p><p class="c12">${fmtMin(s.m)}</p></span>${isFirst?'<span class="tag mu">First</span>':''}</button>`;
-  const phase=(p,pi)=>{const h=Math.round(p.steps.reduce((a,s)=>a+s.m,0)/30)/2;const open=S.openPhase===pi;
-    return `<div class="card o" style="gap:4px"><button type="button" class="phead" data-phase="${pi}" style="background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:inherit;text-align:left"><p class="l15s">Phase ${pi+1} · ${esc(p.name)}</p><p class="c13">${p.steps.length} steps · ${h} h</p></button>${open?p.steps.map((s,si)=>step(s,pi,si,pi===0&&si===0)).join('')+ta('Add a step','!addstep',I.plus20):''}</div>`};
-  return `${sb()}${nb({l:'back',lgo:'A8',t:esc(pname()),r:'Edit',rgo:'B21'})}<div class="ct g12"><p class="h24">Here is a plan to start with</p><p class="b15">${S.plan.length} phases · about ${weeks()} weeks at ${S.time===3?'your own pace':TIMES[S.time??1]+' / week'}.</p>
-  ${S.plan.map(phase).join('')}</div>
-  <div class="ba">${btn(`Start with “${esc(allSteps()[0]?.t||'')}”`,'p',S.onbDone?'D1':'C3P')}</div>${hi()}`;
+  const step=(s,pi,si)=>`<button type="button" class="pst" data-edit="${pi}-${si}"><span class="x"><span class="t">${esc(s.t)}</span><span class="m">${fmtDur(s.m)}</span></span>${I.pencil}</button>`;
+  const last=S.plan.length-1;
+  const phase=(p,pi)=>{const open=openSet().includes(pi);
+    return `<div class="pph${pi===last?' last':''}"><div class="prail"><span class="pnode">${pi+1}</span><b></b></div><div class="pbody"><button type="button" class="phd" data-phase="${pi}" aria-expanded="${open}"><span class="n">Phase ${pi+1} · ${esc(p.name)}</span><span class="c">${p.steps.length} steps</span>${I.chev.replace('<svg',`<svg class="chv${open?' up':''}"`)}</button>${open?`<div class="psteps">${p.steps.map((s,si)=>step(s,pi,si)).join('')}</div><button type="button" class="addst" data-addstep="${pi}">${I.plus}Add a step</button>`:''}</div></div>`};
+  return `${sb()}${nb({t:esc(pname())})}<div class="ct g12"><div style="display:flex;flex-direction:column;gap:4px"><p class="h24">Here is a plan to start with</p><p class="b15">${S.plan.length} phases · about ${weeks()} weeks</p></div>
+  <div class="plan">${S.plan.map(phase).join('')}</div></div>
+  <div class="ba two">${btn('Generate new plan','s lite2','!regen')}${btn('Choose this plan','p',S.onbDone?'D1':'C3P')}</div>${hi()}`;
 }
 SC.B2=()=>scr(planBase());
 SC.B21=()=>scr(planBase()+scrim()+`<div class="sheet">${sheetHead('Change the plan','B2')}<div style="display:flex;flex-direction:column">
   ${setRow('Make it lighter','Fewer steps each week','chev',null,'!lighter')}<div class="div"></div>${setRow('Get a different plan','AI builds a new version from your answers','chev',null,'!variant')}<div class="div"></div>${setRow('Set priorities','Choose what matters most to you','chev',null,'!prio')}</div>
   <div>${btn('Cancel','t','B2')}</div>${hi()}</div>`,'hassheet');
-SC.B3=()=>{const [pi,si]=String(S.editIdx).split('-').map(Number);const s=S.plan[pi]?.steps[si]||{t:'',m:20};const durs=[10,20,40,60];
-  return scr(planBase()+scrim()+`<div class="sheet">${sheetHead(S.adding?'Add a step':'Edit step','B2')}${field({label:'Step name',bind:'edit.t',ph:'What will you do?'})}
-  <div class="lbl"><p class="l14s">How long will it take?</p><div class="chips">${durs.map(d=>`<button type="button" class="chip${S.edit.m===d?' on':''}" data-dur="${d}">${d<60?d+' min':'1 h'}</button>`).join('')}</div></div>
-  <div style="display:flex;flex-direction:column;gap:8px">${btn('Save step','p','!savestep',' data-req="edit.t"')}${S.adding?btn('Cancel','t','B2'):btn('Delete step','t','!delstep')}</div>${hi()}</div>`,'hassheet')};
+const I_XC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#1A1A1A" stroke-width="2"/><path d="M9 9L15 15M15 9L9 15" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/></svg>';
+const I_TRASH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7H20M10 11V17M14 11V17M5 7L6 20H18L19 7M9 7V4H15V7" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+SC.B3=()=>{const STD=[10,20,40,60,0],m=S.edit.m,custom=!STD.includes(m),epi=S.edit.pi??0;
+  const chip=(label,on,attr)=>`<button type="button" class="chip${on?' on blk':''}" ${attr}>${label}</button>`;
+  return scr(planBase()+scrim()+`<div class="sheet">${sheetHead(S.adding?'Add a step':'Edit step','B2')}
+  <button type="button" class="prow" data-act="cyclephase"><span class="l">Phase</span><span class="v">${esc(S.plan[epi]?.name||'')}</span>${I.chev}</button>
+  <div class="tf"><span class="l14s">Step name</span><span class="inp"><input data-bind="edit.t" value="${esc(S.edit.t)}" placeholder="What will you do?" autocomplete="off"><button type="button" class="clr" aria-label="Clear" data-act="clearstep">${I_XC}</button></span></div>
+  <div class="lbl"><p class="l14s">How long will it take?</p><div class="chips">${[10,20,40,60].map(d=>chip(d<60?d+' min':'1 h',m===d,`data-dur="${d}"`)).join('')}${chip(custom?'Custom · '+fmtDur(m):'Custom',custom,'data-act="customdur"')}${chip('Free',m===0,'data-dur="0"')}</div></div>
+  <div class="sheetact"><button type="button" class="trash" aria-label="${S.adding?'Cancel':'Delete step'}" data-act="${S.adding?'closesheet':'delstep'}">${I_TRASH}</button>${btn('Save step','p','!savestep',' data-req="edit.t"')}</div>${hi()}</div>`,'hassheet')};
 /* C · Stupid Routine */
 const EXPL='A 1–2 minute action for days when real work feels like too much.';
 const routineIntro=()=>`<p class="h24">Pick one tiny thing for low-energy days</p><p class="b15">${EXPL}</p>`;
@@ -777,7 +809,7 @@ SC.G1=()=>{const mine=S.updates.filter(u=>u.aud>0);return scr(`${sb()}${nb({t:'C
 /* ---------- flow map ---------- */
 const ROWS=[
  ['A','Onboarding & sign-in','Intro → Welcome → Google → project setup (or Skip)',[['A0','App launch'],['A1a','Intro 1 · the loop',1],['A1b','Intro 2 · Bits',1],['A1c','Intro 3 · the puzzle',1],['A1','Welcome / sign-in'],['A2','Pick a Google account'],['A2b','Google · other account'],['A3','Your name (guests only)'],['A4','Let’s set up your project'],['A5','Project type'],['A6','Project stage',1],['A7','Name project'],['A8','Time per week'],['F4','Your projects — none yet']]],
- ['B','AI plan','Generating → review → change / edit → ready → routine',[['B1','Building the plan'],['B2','Plan review'],['B21','Change the plan (sheet)',1],['B3','Edit step (sheet)'],['C3P','Pick a routine (onboarding)']]],
+ ['B','AI plan','Generating → review → change / edit → ready → routine',[['B1','Building the plan'],['B2','Plan review',1],['B3','Edit step (sheet)',1],['C3P','Pick a routine (onboarding)']]],
  ['C','Stupid Routine setup','From the routine card on home or Settings',[['C1','Suggestions loading'],['C2','Routine suggestions'],['C3','Routine selected'],['C4','Write my own (sheet)']]],
  ['D','Project home & rewards','Daily loop: step, routine, today’s piece, puzzle',[['D1','Project home'],['D2','Home — routine done'],['D3','Today’s piece',1],['D4','Home — piece added'],['D5A','Step detail'],['D5','Step — photo tile earned'],['D8','Step done'],['D6','Your puzzle'],['D61','How pieces work',1],['D7','Reward settings (sheet)']]],
  ['E','Share progress','Write what you made → who sees it → timeline',[['E1','New update'],['E31','Who can see it',1],['E5','Project updates']]],
@@ -799,7 +831,8 @@ const NOTES={
  A7:'CHANGED · Step 3 of 4: the project name now comes after type and stage.\n⚠ Empty or too long: inline hint (not designed).',
  A8:'CHANGED · Step 4 of 4, with “Whenever I can”. Continue → the plan is built. The “what does done look like” question is gone.',
  F4:'Your projects with nothing yet, after “Skip”. “Start a project” → project setup.',
- B2:'CHANGED · Lighter: no “Your plan” label, no “Edit” on each step (tap a step to edit it), no “Save plan, start later”. Plan actions sit in “Edit” (B2.1). “Start with …” → pick a routine (“Plan ready” screen removed).\n⚠ 6 · AI-failure state still missing (US-14).',
+ B2:'CHANGED · Phases on a numbered rail; several can be open at once. Pencil on each step → Edit step. Dashed “Add a step” per phase. “Generate new plan” rebuilds it (asks first if you edited); “Choose this plan” → Bits.\n⚠ Not designed: AI failure, “Replace your edits?” screen, AI chat.',
+ B3:'CHANGED · Phase row moves the step to another phase. Clear button in the name. Durations: 10 / 20 / 40 min, 1 h, Custom, Free. Trash deletes (with Undo).',
  B21:'NEW · Plan actions in one sheet. “Make it lighter” and “Get a different plan” rebuild the plan for real here.',
  C3P:'CHANGED · Last onboarding step. “Use this routine” or “Skip” → Project home. “Customize it first” removed: “Write my own” opens the sheet.',
  C2:'CHANGED · Shorter: no “Based on” chip, cards show only the action and its time. “Use this routine” → home (confirmation screen removed).',
@@ -837,7 +870,7 @@ function show(id){
   else if(closingSheet||!olds.length||prev===id){ olds.forEach(o=>o.remove()); }
   else { el.classList.add('ani-fade'); setTimeout(()=>olds.forEach(o=>o.remove()),200); }
   clearTimeout(timer);
-  if(id==='B1') timer=setTimeout(()=>{if(S.cur==='B1'){S.plan=genPlan();S.openPhase=0;show('B2')}},2200);
+  if(id==='B1') timer=setTimeout(()=>{if(S.cur==='B1'){S.plan=genPlan();S.openPhase=0;S.openSet=[0];S.edited=false;show('B2')}},2200);
   if(id==='C1') timer=setTimeout(()=>{if(S.cur==='C1')show('C2')},2000);
   if(id==='A0') timer=setTimeout(()=>{if(S.cur==='A0')show('@next')},1600);
   phone.querySelectorAll('[data-toast]').forEach(t=>{placeToast(t);clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),5000)});
@@ -878,9 +911,15 @@ const ACTS={
  lighter:()=>{S.light=true;show('B1');setTimeout(()=>toast('Lighter plan: fewer steps each week'),2300)},
  variant:()=>{S.variant=S.variant?0:1;show('B1');setTimeout(()=>toast('Here’s a different version'),2300)},
  prio:()=>toast('Priorities: coming later in the plan editor'),
- addstep:()=>{const pi=Math.max(S.openPhase,0);S.editIdx=`${pi}-${S.plan[pi].steps.length}`;S.edit={t:suggestStep(pi),m:20};S.adding=true;show('B3')},
- savestep:()=>{S.adding=false;const [pi,si]=S.editIdx.split('-').map(Number);const st=S.plan[pi].steps;const v={t:S.edit.t.trim(),m:S.edit.m};if(si<st.length)st[si]=v;else st.push(v);show('B2');toast('Step saved')},
- delstep:()=>{const [pi,si]=S.editIdx.split('-').map(Number);const removed=S.plan[pi].steps.splice(si,1)[0];show('B2');S._undo=()=>{S.plan[pi].steps.splice(si,0,removed);show('B2')};toast('Step deleted','Undo','!undo')},
+ addstep:()=>{const pi=Math.max(S.openPhase,0);S.editIdx=`${pi}-${S.plan[pi].steps.length}`;S.edit={t:suggestStep(pi),m:20,pi};S.adding=true;show('B3')},
+ savestep:()=>{S.adding=false;const [pi,si]=S.editIdx.split('-').map(Number);const st=S.plan[pi].steps;const v={t:S.edit.t.trim(),m:S.edit.m};const np=S.edit.pi??pi;
+   if(np!==pi){if(si<st.length)st.splice(si,1);S.plan[np].steps.push(v);if(!openSet().includes(np))openSet().push(np)}else if(si<st.length)st[si]=v;else st.push(v);
+   S.edited=true;show('B2');toast(np!==pi?`Step moved to ${esc(S.plan[np].name)}`:'Step saved')},
+ cyclephase:()=>{S.edit.pi=((S.edit.pi??0)+1)%S.plan.length;show('B3')},
+ clearstep:()=>{S.edit.t='';show('B3');phone.querySelector('[data-bind="edit.t"]')?.focus()},
+ customdur:()=>{const v=prompt('How many minutes will it take?',String(S.edit.m||30));if(v===null)return;const n=Math.round(+String(v).replace(',','.'));if(!(n>=0&&n<=600)){toast('Type a number of minutes');return}S.edit.m=n;show('B3')},
+ regen:()=>{if(S.edited&&!confirm('Generate a new plan? Your edits will be replaced.'))return;S.edited=false;ACTS.variant()},
+ delstep:()=>{const [pi,si]=S.editIdx.split('-').map(Number);const removed=S.plan[pi].steps.splice(si,1)[0];S.edited=true;show('B2');S._undo=()=>{S.plan[pi].steps.splice(si,0,removed);show('B2')};toast('Step deleted','Undo','!undo')},
  undo:()=>S._undo&&S._undo(),
  startlater:()=>{S.onbDone=true;show('D1');toast('Plan saved. Start whenever you’re ready.')},
  finishonb:()=>{const first=!S.onbDone;S.onbDone=true;S.routineDone=false;show('D1');if(S.routine>=0)toast(first?'Your Stupid Routine is on your project page.':'Routine saved')},
@@ -930,9 +969,10 @@ phone.addEventListener('click',e=>{
   const an=e.target.closest('[data-ans]'); if(an){S[an.dataset.ans]=+an.dataset.v;an.classList.add('on');setTimeout(()=>{if(S.cur==='A5')show('A6');else if(S.cur==='A7'){S.light=false;S.variant=0;show('B1')}},220);return}
   const cz=e.target.closest('[data-choose]'); if(cz){S[cz.dataset.choose]=+cz.dataset.v;cz.parentElement.querySelectorAll('[data-choose]').forEach(c=>c.classList.toggle('on',c===cz));refreshReq();return}
   const pick=e.target.closest('[data-pick]'); if(pick){S.routine=+pick.dataset.pick;show(S.cur==='C3P'?'C3P':'C3');return}
-  const ph=e.target.closest('[data-phase]'); if(ph){S.openPhase=S.openPhase===+ph.dataset.phase?-1:+ph.dataset.phase;show('B2');return}
-  const ed=e.target.closest('[data-edit]'); if(ed){S.adding=false;S.editIdx=ed.dataset.edit;const [pi,si]=S.editIdx.split('-').map(Number);const s=S.plan[pi].steps[si];S.edit={t:s.t,m:[10,20,40,60].reduce((a,d)=>Math.abs(d-s.m)<Math.abs(a-s.m)?d:a)};show('B3');return}
-  const du=e.target.closest('[data-dur]'); if(du){S.edit.m=+du.dataset.dur;du.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===du));return}
+  const ph=e.target.closest('[data-phase]'); if(ph){const pi=+ph.dataset.phase,o=openSet(),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else{o.push(pi);S.openPhase=pi}show('B2');return}
+  const as=e.target.closest('[data-addstep]'); if(as){S.openPhase=+as.dataset.addstep;ACTS.addstep();return}
+  const ed=e.target.closest('[data-edit]'); if(ed){S.adding=false;S.editIdx=ed.dataset.edit;const [pi,si]=S.editIdx.split('-').map(Number);const s=S.plan[pi].steps[si];S.edit={t:s.t,m:s.m,pi};show('B3');return}
+  const du=e.target.closest('[data-dur]'); if(du){S.edit.m=+du.dataset.dur;show('B3');return}
   const au=e.target.closest('[data-aud]'); if(au){S.audience=+au.dataset.aud;show('E31');return}
   const ch=e.target.closest('[data-chip]'); if(ch){const k=ch.dataset.chip,v=+ch.dataset.v;S[k]=S[k]===v&&k==='ptype'?null:v;ch.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',S[k]===+c.dataset.v));refreshReq();return}
   const sw=e.target.closest('[data-sw]'); if(sw&&!sw.dataset.go){const k=sw.dataset.sw;const cur=S.sw[k]??(sw.dataset.def==='on');S.sw[k]=!cur;sw.lastElementChild.outerHTML=S.sw[k]?I.swOn:I.swOff;return}
