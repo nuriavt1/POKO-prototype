@@ -549,6 +549,18 @@ button.av{border:0;cursor:pointer;font-family:inherit;color:var(--p)}
 .gtitle{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .gtags{display:flex;gap:8px;margin:4px 0}
 .mr2{display:flex;gap:12px;align-items:center}
+.ct.tintro{gap:24px;padding-top:8px}
+.tart{position:relative;height:150px;display:flex;align-items:center;justify-content:center;flex:none}
+.tart .tbig{width:104px;height:104px;border-radius:32px;background:var(--a-soft);color:var(--a);display:flex;align-items:center;justify-content:center;animation:pfresh .6s cubic-bezier(.2,.9,.3,1.3) .1s both}
+.tart .tbig svg{width:48px;height:48px}.tart .tbig svg *{stroke:var(--a)}
+.tart .tdot{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--a);animation:pfresh .5s cubic-bezier(.2,.9,.3,1.3) .35s both}
+.tart .d1{left:calc(50% - 92px);top:14px}.tart .d2{left:calc(50% + 48px);top:92px;animation-delay:.5s}
+.ttl{display:flex;flex-direction:column;gap:6px}.ttl .ov{color:var(--a)}
+.tpts{display:flex;flex-direction:column;gap:16px}
+.tpt{display:flex;gap:14px;align-items:flex-start}
+.tpt .tic{width:40px;height:40px;border-radius:12px;background:var(--mut);display:flex;align-items:center;justify-content:center;flex:none}
+.tpt .tic svg{width:20px;height:20px}
+@media (prefers-reduced-motion: reduce){.tart .tbig,.tart .tdot{animation:none}}
 .stepchip{display:flex;gap:8px;align-items:center;background:var(--a-soft);border-radius:10px;padding:10px 12px;font-size:13px;line-height:18px;color:var(--s)}.stepchip b{color:var(--p);font-weight:600}.stepchip svg{flex:none;width:18px;height:18px}
 .att2{display:flex;gap:12px}.att2 button{width:58px;height:58px;border-radius:10px;background:var(--mut);border:0;font:inherit;font-size:12px;color:var(--s);cursor:pointer}
 .audc{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px;border:1px solid var(--sub);border-radius:12px;background:#fff;font:inherit;color:var(--p);text-align:left;cursor:pointer}
@@ -834,7 +846,7 @@ function planBase(){
     return `<div class="pph${pi===last?' last':''}"><div class="prail"><span class="pnode">${pi+1}</span><b></b></div><div class="pbody"><button type="button" class="phd" data-phase="${pi}" aria-expanded="${open}"><span class="n">Phase ${pi+1} · ${esc(p.name)}</span><span class="c">${p.steps.length} steps</span>${I.chev.replace('<svg',`<svg class="chv${open?' up':''}"`)}</button>${open?`<div class="psteps">${p.steps.map((s,si)=>step(s,pi,si)).join('')}</div><button type="button" class="addst" data-addstep="${pi}">${I.plus}Add a step</button>`:''}</div></div>`};
   return `${sb()}${nb({t:esc(pname())})}<div class="ct g12"><div style="display:flex;flex-direction:column;gap:4px"><p class="h24">Here is a plan to start with</p><p class="b15">${S.plan.length} phases · about ${weeks()} weeks</p></div>
   <div class="plan">${S.plan.map(phase).join('')}</div></div>
-  <div class="ba two">${btn('Generate new plan','s lite2','!regen')}${btn('Choose this plan','p',S.onbDone?'D1':'C3P')}</div>${hi()}`;
+  <div class="ba two">${btn('Generate new plan','s lite2','!regen')}${btn('Choose this plan','p',S.onbDone?'D1':'C0')}</div>${hi()}`;
 }
 SC.B2=()=>scr(planBase());
 SC.B21=()=>scr(planBase()+scrim()+`<div class="sheet">${sheetHead('Change the plan','B2')}<div style="display:flex;flex-direction:column">
@@ -859,9 +871,20 @@ const BITMIN=[1,2,3,5];
 function routineBody(onb){
   const sel=bitSel();
   const card=b=>{const on=sel.includes(b.k);return `<div class="bit${on?' on':''}" role="button" tabindex="0" aria-pressed="${on}" data-bit="${b.k}"><span class="t">${esc(b.t)}</span><span class="bsel"><select class="bdur" data-bitdur="${b.k}" aria-label="How long">${[...new Set([...BITMIN,b.m])].sort((x,y)=>x-y).map(m=>`<option value="${m}"${m===b.m?' selected':''}>${m} min</option>`).join('')}</select></span></div>`};
-  return `${sb()}${nb({l:'back',lgo:onb?'B2':'D1',t:'Tiny Step'})}<div class="ct g12">${routineIntro()}<div style="display:flex;flex-direction:column;gap:8px">${bitItems().map(card).join('')}<button type="button" class="addst addbit" data-act="writeown">${I.plus}Write my own</button></div></div>
+  return `${sb()}${nb({l:'back',lgo:onb?'C0':'D1',t:'Tiny Step'})}<div class="ct g12">${routineIntro()}<div style="display:flex;flex-direction:column;gap:8px">${bitItems().map(card).join('')}<button type="button" class="addst addbit" data-act="writeown">${I.plus}Write my own</button></div></div>
   <div class="ba two">${btn('Skip','s lite2',onb?'!finishonb':'D1')}${sel.length?btn('Save tasks','p','!savebits'):btn('Save tasks','d')}</div>${hi()}`;
 }
+/* Tiny Step intro: an onboarding page shown before choosing tiny steps */
+const I_PIECE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4V7Z"/></svg>';
+SC.C0=()=>{const onb=!S.onbDone;return scr(`${sb()}${nb({l:'back',lgo:onb?'B2':'D1',r:'Skip',rgo:onb?'!finishonb':'D1'})}<div class="ct tintro">
+  <div class="tart"><span class="tbig">${I_BATT}</span><span class="tdot d1">2′</span><span class="tdot d2">${I_PIECE}</span></div>
+  <div class="ttl"><p class="ov">Tiny Step</p><p class="h24">For days when the main step feels like too much</p><p class="b15">Low energy happens. A tiny step keeps you close to your project without asking much of you.</p></div>
+  <div class="tpts">
+    <div class="tpt"><span class="tic">${I_CLOCK}</span><div><p class="l16s">Just 1–5 minutes</p><p class="c13m">Things like opening the file, sorting references or tidying your desk.</p></div></div>
+    <div class="tpt"><span class="tic">${I_BATT}</span><div><p class="l16s">One a day, on your project home</p><p class="c13m">Poko suggests one of your tiny steps each day. Do it or let it go.</p></div></div>
+    <div class="tpt"><span class="tic">${I_PIECE}</span><div><p class="l16s">A puzzle piece each time</p><p class="c13m">Every day you do one, a piece lands in your picture. Missed days don’t count against you.</p></div></div>
+  </div></div>
+  <div class="ba">${btn('Choose my tiny steps','p',onb?'C3P':'C1')}</div>${hi()}`)};
 SC.C3P=()=>scr(routineBody(true));
 SC.C1=()=>{S.bitSel=(S.bits||[]).map(b=>b.k);return scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Tiny Step'})}<div class="ct g12">${routineIntro()}
   <div style="display:flex;gap:10px;align-items:center">${I.spinner}<p class="l14m">Finding tiny actions that fit your project…</p></div>${[0,1,2].map(()=>`<div class="sk"><i style="width:200px"></i><i style="width:140px"></i><i style="width:240px"></i></div>`).join('')}</div>
@@ -898,7 +921,7 @@ const stepHint=c=>`${c.m?'About '+fmtDur(c.m):'No set time'} · Phase ${c.pi+1}:
 const histAdd=(t,d,u)=>{(S.hist=S.hist||[]).unshift({t,d,u:u||null,ts:Date.now()});if(S.hist.length>60)S.hist.length=60};
 function routineHome(){
   const ic=`<span class="ticon">${I_BATT}</span>`;
-  if(!S.bits?.length&&S.routine<0) return `<div class="tcard">${ic}<div class="x"><p class="tov">Low on energy? Set up a tiny step</p><p class="tt">2-minute actions for days when the main step feels like too much.</p><div><button type="button" class="pill" data-go="C1">Choose tiny steps</button></div></div></div>`;
+  if(!S.bits?.length&&S.routine<0) return `<div class="tcard">${ic}<div class="x"><p class="tov">Low on energy? Set up a tiny step</p><p class="tt">2-minute actions for days when the main step feels like too much.</p><div><button type="button" class="pill" data-go="C0">Choose tiny steps</button></div></div></div>`;
   const r=routineNow();
   if(S.routineDone) return `<div class="tcard">${ic}<div class="x"><p class="tov">Tiny step done for today</p><p class="tt">${esc(r.t)}</p><div style="display:flex;gap:6px;align-items:center">${tile('r','width:16px;height:16px')}<p class="c13m">+1 piece in your puzzle</p></div></div><button type="button" class="tundo" data-act="undoroutine">Undo</button></div>`;
   return `<div class="tcard">${ic}<div class="x"><p class="tov">Low on energy? Try a tiny step</p><p class="tt">${esc(r.t)}</p><div><button type="button" class="pill" data-act="routinedone">${I_CHKS}Mark as done</button></div></div><button type="button" class="kebab" aria-label="Tiny step options" data-go="D14">${I_DOTS}</button></div>`;
@@ -1081,7 +1104,7 @@ SC.G3=()=>scr(`${sb()}${nb({l:'back',lgo:'G2',t:'Project'})}<div class="ct comm"
 const ROWS=[
  ['A','Onboarding & sign-in','Intro → Welcome → Google → project setup (or Skip)',[['A0','App launch'],['A1a','Intro 1 · the loop',1],['A1b','Intro 2 · Bits',1],['A1c','Intro 3 · the puzzle',1],['A1','Welcome / sign-in'],['A2','Pick a Google account'],['A2b','Google · other account'],['A3','Your name (guests only)'],['A4','Let’s set up your project'],['A5','Project type'],['A6','Project stage',1],['A7','Name project'],['A8','Time per week'],['F4','Your projects — none yet']]],
  ['B','AI plan','Generating → review → edit → Tiny Steps',[['B1','Building the plan'],['B2','Plan review',1],['B3','Edit step (sheet)',1],['C3P','Pick Tiny Steps (onboarding)',1]]],
- ['C','Tiny Step setup','From the Tiny Step card on home or Settings',[['C1','Suggestions loading'],['C2','Tiny Step suggestions'],['C3','Tiny Steps selected',1],['C4','Write my own (sheet)']]],
+ ['C','Tiny Step setup','From the Tiny Step card on home or Settings',[['C0','What is a Tiny Step (intro)',1],['C1','Suggestions loading'],['C2','Tiny Step suggestions'],['C3','Tiny Steps selected',1],['C4','Write my own (sheet)']]],
  ['D','Project home & rewards','Daily loop: step, Tiny Step, today’s piece, puzzle',[['D1','Project home',1],['D13','Edit cover (sheet)',1],['D14','Tiny step menu (sheet)',1],['D11','Your plan',1],['D11M','Step menu (sheet)',1],['D12','Change history',1],['D3','Today’s piece (sheet)',1],['D2','Home — Tiny Step done'],['D6','Your rewards',1],['D5A','Step detail'],['D5','Step — photo added'],['D8','Step done',1]]],
  ['E','Share progress','Write what you made → who sees it → timeline',[['E1','New post',1],['E31','Who can see this post',1],['E5','Project updates',1]]],
  ['F','Profile, settings & community','',[['F1','Profile'],['F2','Project page'],['F3','Configuration']]],
@@ -1113,6 +1136,7 @@ const NOTES={
  D12:'NEW · Change history grouped by day. Restore undoes a rename, a duration change, an added or deleted step, the cover or the project name.',
  D13:'NEW · Edit cover: upload an image, delete it, or pick one of 5 ready-made covers; rename the project. Both are logged in Change history.',
  D3:'CHANGED · Opens as a sheet over home when you mark the tiny step as done: the piece lands in the current picture. “See your puzzle” → Your rewards.',
+ C0:'NEW · Onboarding-style page before choosing tiny steps: what they are, one a day, a puzzle piece each time. Shown after “Choose this plan” and from the home card “Choose tiny steps”.',
  D5A:'Not reached from home any more: “Upload result” now opens New post, and posting finishes the step.',
  D6:'CHANGED · Your rewards (trophy on home). Pictures of 9 pieces, one piece per day with a tiny step; swipe to see earlier pictures. 6 special rewards: earned (purple), in progress (ring), not yet (grey). Settings and “How pieces work” removed.',
  D8:'CHANGED · Steps no longer add puzzle pieces; the card links to special rewards instead.',
