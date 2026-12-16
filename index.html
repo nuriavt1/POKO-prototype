@@ -507,6 +507,53 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .rcard.on .rart{background:var(--a);color:#fff}
 .rart .ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
 .rart.sm{width:40px;height:40px;aspect-ratio:auto;margin:0;background:var(--a);color:#fff;flex:none}
+/* Dec redesign · community and posting */
+.segw{padding:0 16px 8px;flex:none}
+.seg{display:flex;background:var(--mut);border-radius:10px;padding:3px}
+.seg button{flex:1;height:34px;border:0;border-radius:8px;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--s);cursor:pointer}
+.seg button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ct.comm{gap:16px}
+.compose{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 8px;border:1px solid var(--bs);border-radius:24px;background:#fff;font:inherit;cursor:pointer;width:100%;color:var(--p)}
+.compose .ph{flex:1;text-align:left;color:var(--s);font-size:15px}
+.av.s28{width:28px;height:28px;font-size:11px}.av.s32{width:32px;height:32px;font-size:12px;box-shadow:0 0 0 2px #fff}.av.s24{width:24px;height:24px;font-size:10px;display:inline-flex;vertical-align:middle;margin-right:6px}.av.s64{width:64px;height:64px;font-size:22px;font-weight:700}
+.cinfo{display:flex;align-items:center;gap:12px;background:var(--mut);border-radius:12px;padding:12px 14px}
+.cinfo svg{flex:none}.cinfo p{flex:1;font-size:13px;line-height:18px;color:var(--s)}.cinfo button{background:none;border:0;font:inherit;font-weight:600;font-size:14px;color:var(--p);cursor:pointer;padding:0;white-space:nowrap}
+.feed{display:flex;flex-direction:column}
+.post{display:flex;flex-direction:column;gap:12px;padding:12px 0}
+.post .mr{display:flex;gap:12px;align-items:center}
+.pmeta{font-size:15px;color:var(--s)}.pmeta b,.pname{font-weight:600;color:var(--p)}
+.pname{background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer}
+button.av{border:0;cursor:pointer;font-family:inherit;color:var(--p)}
+.sec{display:flex;flex-direction:column;gap:4px}
+.plist{border:1px solid var(--sub);border-radius:12px;padding:0 12px}
+.prow2{display:flex;align-items:center;gap:12px;padding:10px 0}.prow2+.prow2{border-top:1px solid var(--sub)}.prow2 .x{flex:1;min-width:0}
+.fol{height:30px;padding:0 14px;border-radius:15px;border:1px solid var(--p);background:var(--p);color:#fff;font:inherit;font-weight:600;font-size:13px;cursor:pointer;flex:none}.fol.on{background:#fff;color:var(--p);border-color:var(--bs)}
+.cbox{border:1px solid var(--sub);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:14px}
+.crow{display:flex;gap:12px;align-items:flex-start}.crow svg{flex:none;margin-top:2px}
+.cav{display:flex;align-items:center}.cav .av+.av{margin-left:-8px}.cav p{margin-left:10px}
+.cart{position:relative;height:120px;display:flex;align-items:center;justify-content:center}
+.cart .av{position:absolute;box-shadow:0 0 0 4px #fff}
+.cart .me{background:var(--a);color:#fff;z-index:2;animation:pfresh .6s cubic-bezier(.2,.9,.3,1.3) .1s both}
+.cart .a1{transform:translateX(-58px);background:#ffd9c7}.cart .a2{transform:translateX(58px);background:#cdeee3}
+.cart .badge{position:absolute;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:3}
+.cart .badge svg{width:16px;height:16px}.cart .b1{transform:translate(-30px,32px)}.cart .b2{transform:translate(30px,32px)}
+@media (prefers-reduced-motion: reduce){.cart .me{animation:none}}
+.phd2{display:flex;gap:12px;align-items:flex-start}.phd2 .x{flex:1;display:flex;flex-direction:column;gap:4px}
+.gproj{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gp{display:flex;flex-direction:column;gap:2px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.gpc{position:relative;height:120px;border-radius:12px;margin-bottom:8px;display:block}
+.gtag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:#fff;border:1px solid var(--bs);color:var(--p)}
+.gpc .gtag{position:absolute;top:8px;left:8px}
+.gtag.g{background:var(--mut);border-color:var(--mut);font-weight:500}
+.gcover{height:180px;border-radius:12px;flex:none}
+.gtitle{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.gtags{display:flex;gap:8px;margin:4px 0}
+.mr2{display:flex;gap:12px;align-items:center}
+.att2{display:flex;gap:12px}.att2 button{width:58px;height:58px;border-radius:10px;background:var(--mut);border:0;font:inherit;font-size:12px;color:var(--s);cursor:pointer}
+.audc{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px;border:1px solid var(--sub);border-radius:12px;background:#fff;font:inherit;color:var(--p);text-align:left;cursor:pointer}
+.audc.on{background:var(--a-soft);border:1.5px solid var(--a);padding:13.5px}
+.audc .x{display:flex;flex-direction:column;gap:2px}
+.btn.wi{gap:8px}.btn.wi svg{width:18px;height:18px;flex:none}
 /* hidden test menu (two-finger hold) and the test-mode banner */
 #tmenu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui)}
 #tmenu[hidden],#tbanner[hidden]{display:none}
@@ -969,16 +1016,17 @@ SC.D7=()=>scr(puzzleBody()+scrim()+`<div class="sheet">${sheetHead('Rewards','D6
 
 /* E · Share progress */
 const shareTop=()=>`<div style="display:flex;gap:12px;align-items:center;width:100%"><i style="width:52px;height:52px;border-radius:8px;background:var(--sub);flex:none"></i><div style="display:flex;flex-direction:column;gap:2px"><p class="l15s">${esc(pname())}</p><p class="c13">${new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</p></div></div>`;
-SC.E1=()=>scr(`${sb()}${nb({l:'close',lgo:'D1',t:'New update'})}<div class="ct">${field({label:'What did you make?',bind:'draft.body',ph:'A few words about today’s progress',multi:1})}
+SC.E1=()=>scr(`${sb()}${nb({l:'close',lgo:S.postBack||'D1',t:'New post'})}<div class="ct"><div class="mr2"><span class="av s40">${ini()}</span><div><p class="l15s">${S.signed?esc(S.name):'You'}</p><p class="c13m">Posting on <b style="color:var(--p);font-weight:600">${esc(pname())}</b></p></div></div>
+  ${field({label:'What did you make?',bind:'draft.body',ph:'A few words about today’s progress',multi:1})}
   ${S.draft.img?`<div class="uimg" style="height:200px;background-image:url(${S.draft.img})"><button type="button" aria-label="Remove image" data-act="rmimg" style="position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:18px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer">${I.close20}</button></div>`:''}
-  <div class="lbl"><p class="l14s">Attachments</p><div class="att"><button type="button" aria-label="Add image" data-act="photo-upd">${I.image}</button><button type="button" aria-label="Add audio" data-act="soon">${I.music}</button><button type="button" aria-label="Take photo" data-act="photo-upd">${I.camera}</button></div></div></div>
+  <div class="lbl"><p class="l14s">Attachments</p><div class="att2"><button type="button" data-act="photo-upd">Photo</button><button type="button" data-act="soon">Audio</button><button type="button" data-act="photo-upd">Camera</button></div></div></div>
   <div class="ba">${btn('Next','p','E31',' data-req="draft.body"')}</div>${hi()}`);
-const AUD=[['Only me','Saved to your project timeline. Nobody else sees it.'],['My circle','Only people you invited. No public likes.'],['Public','Anyone on Poko can see it on your profile.']];
-SC.E31=()=>scr(`${sb()}${nb({l:'back',lgo:S.editAud?'E5':'E1',t:'New update'})}<div class="ct"><div style="display:flex;flex-direction:column;gap:4px"><p class="h24">Who can see this update?</p><p class="b15">You can change this later for each update.</p></div>
-  <div style="display:flex;flex-direction:column;gap:8px">${AUD.map((a,i)=>`<button type="button" class="ro" data-aud="${i}">${S.audience===i?I.radioOn:I.radioOff}<span class="x"><p style="font-weight:500;font-size:16px">${a[0]}</p><p class="c13">${a[1]}</p></span></button>`).join('')}</div></div>
-  <div class="ba">${btn(S.editAud?'Save':'Publish update','p','!publish')}</div>${hi()}`);
-SC.E5=()=>scr(`${sb()}${nb({l:'back',lgo:'D1',t:esc(pname())})}<div class="ct" style="gap:0">${S.updates.length?S.updates.map((u,i)=>(i?'<div class="div"></div>':'')+updCard(u)).join(''):info('No updates yet. Share what you made from any finished step.')}</div>
-  <div class="ba">${btn('Share progress','p','!newupdate')}</div>${hi()}`);
+const AUD=[['Only me','Stays on your project timeline. Nobody else sees it.'],['My circle','Shows in your circle’s Community feed. Only people you invited.'],['Public','Shows in Discover and on your Poko profile.']];
+SC.E31=()=>scr(`${sb()}${nb({l:'back',lgo:S.editAud?'E5':'E1',t:'New post'})}<div class="ct"><div style="display:flex;flex-direction:column;gap:4px"><p class="h24">Who can see this post?</p><p class="b15">You can change this later for each update.</p></div>
+  <div style="display:flex;flex-direction:column;gap:8px">${AUD.map((a,i)=>`<button type="button" class="audc${S.audience===i?' on':''}" data-aud="${i}">${S.audience===i?I.radioOn:I.radioOff}<span class="x"><p class="l16s">${a[0]}</p><p class="c13m">${a[1]}</p></span></button>`).join('')}</div></div>
+  <div class="ba">${btn(S.editAud?'Save':'Post','p','!publish')}</div>${hi()}`);
+SC.E5=()=>scr(`${sb()}${nb({l:'back',lgo:'D1',t:esc(pname())})}<div class="ct" style="gap:0">${S.updates.length?S.updates.map((u,i)=>(i?'<div class="div"></div>':'')+post(u)).join(''):info('No posts yet. Share what you made, even if it’s rough.')}</div>
+  <div class="ba">${btn(I_PENW+'Post my progress','p wi','!newupdate')}</div>${hi()}`);
 
 /* F · Profile & community */
 SC.F1=()=>scr(`${sb()}${nb({t:'Profile',ricon:'settings',rgo:'F3'})}<div class="ct"><div style="display:flex;gap:12px;align-items:center"><div style="flex:1;display:flex;flex-direction:column;gap:4px"><p class="h20">${S.signed?esc(S.name):'You'}</p><p class="b14">${S.signed?'@'+esc(S.name.toLowerCase().replace(/[^a-z]/g,'')):'Not signed in'}</p></div><span class="av s56">${S.signed?ini():'?'}</span></div>
@@ -988,8 +1036,44 @@ SC.F2=()=>scr(`${sb()}${nb({l:'back',lgo:'F1',t:'Project'})}<div class="ct">${il
   <div style="display:flex;flex-direction:column">${S.updates.length?S.updates.map((u,i)=>(i?'<div class="div"></div>':'')+updCard(u)).join(''):info('Updates you share show up here.')}</div></div>${tabbar('profile')}${hi()}`);
 SC.F3=()=>scr(`${sb()}${nb({l:'back',lgo:'F1',t:'Configuration'})}<div class="ct"><div class="card m" style="gap:12px">${S.signed?`<div style="display:flex;gap:12px;align-items:center"><span class="av s56">${ini()}</span><div style="display:flex;flex-direction:column;gap:2px"><p class="t17">${esc(S.name)}</p><p class="b14">${esc(S.email)}</p></div></div>`:`<p class="t17">Keep your project safe</p><p class="b14">Right now it lives only on this phone. Sign in to keep it on any device.</p>${btn(gmark()+'Continue with Google','p gbtn','!linkgoogle')}`}</div><p class="h20">Settings</p>
   <div style="display:flex;flex-direction:column;width:100%">${setRow('Gentle reminders','A nudge to return, without the guilt','off','gentle')}<div class="div"></div>${setRow('Tiny Step','Small actions for low-energy days','chev',null,'!openroutine')}<div class="div"></div>${setRow('Account & privacy','','chev',null,'!soon')}<div class="div"></div>${setRow('Help & feedback','','chev',null,'!soon')}</div>${ta('Delete my data and start over','!resetall')}</div>${tabbar('profile')}${hi()}`);
-SC.G1=()=>{const mine=S.updates.filter(u=>u.aud>0);return scr(`${sb()}${nb({t:'Community'})}<div class="ct" style="gap:0">${info('You see updates from your circle. Your own updates are only visible to you unless you choose otherwise.')}
-  ${mine.map(u=>updCard(u,{ini:ini(),n:'You'})+'<div class="div"></div>').join('')}${updCard({body:'Kept the hand-lettered title and dropped the photo. Feels calmer now.',date:'2 h ago',img:''},{ini:'MR',n:'Maya R.'})}<div class="div"></div>${updCard({body:'Recorded a rough take on my phone. Not pretty, but it exists.',date:'Yesterday',img:''},{ini:'JT',n:'Jon T.'})}</div>${tabbar('community')}${hi()}`)};
+/* Dec redesign · Community: My circle (private, people you invite) and Discover (public) */
+const I_LOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const I_GLOBE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+const I_COMPOSE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 8.5-8.5Z"/></svg>';
+const PEOPLE={MR:{n:'Maya R.',full:'Maya Rivera'},JT:{n:'Jon T.',full:'Jon Torres'},SL:{n:'Sara L.',full:'Sara Lind',p:'Bird sketchbook',t:'Illustration'},TO:{n:'Tom O.',full:'Tom Okafor',p:'Comic about my cat',t:'Illustration'},LG:{n:'Lucía G.',full:'Lucía Gómez',p:'Gig posters for local bands',t:'Design'}};
+const CIRCLE=[{who:'MR',body:'Kept the hand-lettered title and dropped the photo. Feels calmer now.',date:'2 h ago',img:''},{who:'JT',body:'Recorded a rough take on my phone. Not pretty, but it exists.',date:'Yesterday'}];
+const PUBLIC=[{who:'SL',body:'Five minutes of sketching on the bus. Counts.',date:'3 h ago'},{who:'TO',body:'Page 2 inked. My cat was not impressed.',date:'2 days ago'}];
+function post(u,k){const p=k&&PEOPLE[k],link=k==='MR';
+  const av=k?(link?`<button type="button" class="av s40" data-go="G2">${k}</button>`:`<span class="av s40">${k}</span>`):`<span class="av s40">${ini()}</span>`;
+  const nm=k?(link?`<button type="button" class="pname" data-go="G2">${p.n}</button>`:`<b>${p.n}</b>`):'<b>You</b>';
+  return `<div class="post"><div class="mr">${av}<p class="pmeta">${nm} · ${u.date||'Just now'}</p></div>${u.body?`<p class="b15">${esc(u.body)}</p>`:''}${u.img!==undefined?`<div class="uimg" style="height:220px;${u.img?`background-image:url(${u.img})`:''}"></div>`:''}</div>`}
+function g1Inner(){const t=S.ctab||0,has=!S.noProject&&S.plan.length>0&&S.onbDone;
+  const tabs=`<div class="segw"><div class="seg"><button type="button" class="${t===0?'on':''}" data-ctab="0">My circle</button><button type="button" class="${t===1?'on':''}" data-ctab="1">Discover</button></div></div>`;
+  let body;
+  if(t===0){const mine=S.updates.filter(u=>u.aud===1);
+    body=`<button type="button" class="compose" data-act="${has?'newpost':'noproject'}"><span class="av s28">${ini()}</span><span class="ph">Post your progress…</span>${I_COMPOSE}</button>
+    <div class="cinfo">${I_LOCK}<p>Only people you invited see what you share with “My circle”.</p><button type="button" data-go="G1C">What’s my circle?</button></div>
+    <div class="feed">${[...mine.map(u=>post(u)),...CIRCLE.map(u=>post(u,u.who))].join('<div class="div"></div>')}</div>`}
+  else{const f=S.follow||{},mine=S.updates.filter(u=>u.aud===2);
+    body=`<div class="sec"><p class="h20">People with similar projects</p><p class="c13m">Also making ${esc(TYPES[S.ptype??0])} projects. Follow someone to see their public updates.</p></div>
+    <div class="plist">${['SL','TO','LG'].map(k=>{const q=PEOPLE[k];return `<div class="prow2"><span class="av s40">${k}</span><div class="x"><p class="l15s">${q.full}</p><p class="c12">${q.p} · ${q.t}</p></div><button type="button" class="fol${f[k]?' on':''}" data-follow="${k}">${f[k]?'Following':'Follow'}</button></div>`}).join('')}</div>
+    <p class="h20">Public updates</p><div class="feed">${[...mine.map(u=>post(u)),...PUBLIC.map(u=>post(u,u.who))].join('<div class="div"></div>')}</div>`}
+  return `${sb()}${nb({t:'Community'})}${tabs}<div class="ct comm">${body}</div>${tabbar('community')}${hi()}`}
+SC.G1=()=>scr(g1Inner());
+SC.G0=()=>scr(g1Inner()+scrim('commseen')+`<div class="sheet piece">${sheetHead('','!commseen')}
+  <div class="cart"><span class="av s56 a1">MR</span><span class="av s64 me">${ini()}</span><span class="av s56 a2">JT</span><span class="badge b1">${I_LOCK}</span><span class="badge b2">${I_GLOBE}</span></div>
+  <div class="ptxt"><p class="h20">Welcome to Community</p><p class="b15">Share small steps, not finished work. Post to <b>My circle</b>, only people you invite, or to <b>Discover</b>, where anyone on Poko with a similar project can find you. You choose every time you post.</p></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${btn('Start exploring','p','!commseen')}${ta('Invite people','!invite',I_SHARE)}</div>${hi()}</div>`,'hassheet');
+SC.G1C=()=>scr(g1Inner()+scrim()+`<div class="sheet">${sheetHead('What’s your circle?','G1')}<p class="b15">Poko has two ways to share. You choose which one, every time you post.</p>
+  <div class="cbox"><div class="crow">${I_LOCK}<div><p class="l16s">My circle · private</p><p class="c13m">People you invite, like a friend or a study buddy. Only they see updates you share with “My circle”.</p></div></div><div class="crow">${I_GLOBE}<div><p class="l16s">Discover · public</p><p class="c13m">Anyone on Poko. Find people with projects like yours and follow them.</p></div></div></div>
+  <div class="cav"><span class="av s32">MR</span><span class="av s32">JT</span><p class="c13m">In your circle: Maya and Jon</p></div>
+  <div style="display:flex;flex-direction:column;gap:4px">${btn('Got it','p','G1')}${btn('Invite people','t','!invite')}</div>${hi()}</div>`,'hassheet');
+SC.G2=()=>{const inC=S.inCircle!==false;return scr(`${sb()}${nb({l:'back',lgo:'G1',t:'Maya R.'})}<div class="ct comm"><div class="phd2"><div class="x"><p class="h24">Maya Rivera</p><p class="c13m">@mayarivera · On Poko since March</p></div><span class="av s64">MR</span></div><p class="b15">Illustrator. Slowly making a zine about my neighbourhood.</p>
+  ${btn(inC?I_CHKS+'In your circle':'Add to your circle','s lite2 wi','!togglecircle')}
+  <p class="h20">Projects</p><div class="gproj"><button type="button" class="gp" data-go="G3"><span class="gpc" style="background:${COVERS[1]}"><span class="gtag">Active</span></span><p class="l15s">Neighbourhood zine</p><p class="c12">Illustration</p></button><div class="gp"><span class="gpc" style="background:${COVERS[3]}"><span class="gtag">Paused</span></span><p class="l15s">Daily ink sketches</p><p class="c12">Illustration</p></div></div>
+  <p class="h20">Updates</p><div class="feed">${post(CIRCLE[0],'MR')}</div></div>${tabbar('community')}${hi()}`)};
+SC.G3=()=>scr(`${sb()}${nb({l:'back',lgo:'G2',t:'Project'})}<div class="ct comm"><div class="gcover" style="background:${COVERS[1]}"></div><div class="gtitle"><p class="h24">Neighbourhood zine</p><p class="c13m"><span class="av s24">MR</span>by <b style="color:var(--p)">Maya Rivera</b></p><p class="b15">A 12-page zine about the streets I walk every day</p><div class="gtags"><span class="gtag">Active</span><span class="gtag g">#Illustration</span></div><p class="c13m">Last update 2 h ago</p></div>
+  <p class="h20">Updates</p><div class="feed">${post(CIRCLE[0],'MR')}<div class="div"></div>${post({body:'Printed a test copy of the first 4 pages. The paper is too thin.',date:'4 days ago'},'MR')}</div></div>${tabbar('community')}${hi()}`);
 
 /* ---------- flow map ---------- */
 const ROWS=[
@@ -997,8 +1081,9 @@ const ROWS=[
  ['B','AI plan','Generating → review → edit → Tiny Steps',[['B1','Building the plan'],['B2','Plan review',1],['B3','Edit step (sheet)',1],['C3P','Pick Tiny Steps (onboarding)',1]]],
  ['C','Tiny Step setup','From the Tiny Step card on home or Settings',[['C1','Suggestions loading'],['C2','Tiny Step suggestions'],['C3','Tiny Steps selected',1],['C4','Write my own (sheet)']]],
  ['D','Project home & rewards','Daily loop: step, Tiny Step, today’s piece, puzzle',[['D1','Project home',1],['D13','Edit cover (sheet)',1],['D14','Tiny step menu (sheet)',1],['D11','Your plan',1],['D11M','Step menu (sheet)',1],['D12','Change history',1],['D3','Today’s piece (sheet)',1],['D2','Home — Tiny Step done'],['D6','Your rewards',1],['D5A','Step detail'],['D5','Step — photo added'],['D8','Step done',1]]],
- ['E','Share progress','Write what you made → who sees it → timeline',[['E1','New update'],['E31','Who can see it',1],['E5','Project updates']]],
- ['F','Profile, settings & community','',[['F1','Profile'],['F2','Project page'],['F3','Configuration'],['G1','Community']]]];
+ ['E','Share progress','Write what you made → who sees it → timeline',[['E1','New post',1],['E31','Who can see this post',1],['E5','Project updates',1]]],
+ ['F','Profile, settings & community','',[['F1','Profile'],['F2','Project page'],['F3','Configuration']]],
+ ['G','Community','First visit intro → My circle / Discover → people and their projects',[['G0','Community intro (sheet, first visit)',1],['G1','Community',1],['G1C','What’s your circle? (sheet)',1],['G2','Maya’s profile',1],['G3','Maya’s project',1]]]];
 const NAMES={};ROWS.forEach(r=>r[3].forEach(s=>NAMES[s[0]]=s));
 const ORDER=ROWS.flatMap(r=>r[3].map(s=>s[0]));
 const NOTES={
@@ -1034,7 +1119,11 @@ const NOTES={
  E31:'NEW · Who sees the update is its own step: Only me / My circle / Public, private by default (US-33).',
  E5:'CHANGED · After “Publish update” you land straight in the timeline; a toast names who can see it, with “Change”. The “Update posted” screen is removed (⚠ 13 fixed).',
  F3:'“Gentle reminders” is off here (on in Figma) so all reminder switches agree: off by default.\nGuest users get “Continue with Google” here and in Profile.\n⚠ Open: when else to offer sign-up to a guest (after the plan? when sharing?).',
- G1:'Updates you share with “My circle” or “Public” appear here.'
+ G0:'NEW · Shown once, the first time you open Community: what My circle and Discover are. Same style as the puzzle piece sheet.',
+ G1:'CHANGED · Two tabs. My circle: post box, lock note with “What’s my circle?”, your circle posts plus Maya and Jon. Discover: people with similar projects (Follow) and public updates.',
+ G1C:'NEW · Explains private (My circle) vs public (Discover).',
+ G2:'NEW · Maya’s profile: in your circle, projects, updates.',
+ G3:'NEW · Someone else’s project page with its updates.'
 };
 const FLOW={A0:[['App loaded (auto)','@next']],B1:[['Plan generated (auto)','B2']],C1:[['Suggestions ready (auto)','C2']],D1:[['Next day: open the app','!nextday']],D2:[['Next day: open the app','!nextday']],D4:[['Next day: open the app','!nextday']]};
 
@@ -1042,7 +1131,7 @@ const FLOW={A0:[['App loaded (auto)','@next']],B1:[['Plan generated (auto)','B2'
 const phone=document.getElementById('phone'), wrap=document.getElementById('wrap');
 const fileIn=document.getElementById('file');
 let timer=null, toastT=null;
-const SHEET_BASE={D3:'D1',D13:'D1',D14:'D1',D11M:'D11',F4M:'F4',B21:'B2',B3:'B2',C4:'C3',D7:'D6',A2:'A1'};
+const SHEET_BASE={G0:'G1',G1C:'G1',D3:'D1',D13:'D1',D14:'D1',D11M:'D11',F4M:'F4',B21:'B2',B3:'B2',C4:'C3',D7:'D6',A2:'A1'};
 function show(id){
   if(id==='@next'){ id=RESUME||(S.mode==='return'?'D1':'A1a'); RESUME=null; }
   if(!SC[id]) id='A1';
@@ -1143,15 +1232,22 @@ const ACTS={
  stepdone:()=>{const c=curStep();if(!c)return;S.plan[c.pi].steps[c.si].dn=true;S.lastDone={t:c.t,photos:S.stepPhotos.length};S.pieces.push('s');logAdd('Finished: '+c.t,S.stepPhotos.at(-1));histAdd('Finished a step',`${c.t} · ${S.plan[c.pi].name}`);S.done++;S.stepPhotos=[];show('D8')},
  later:()=>{show('D1');toast('Saved. Pick it up whenever you’re ready.')},
  split:()=>{S.split=true;toast('AI would offer 2–4 smaller steps here (US-15)')},
- sharestep:()=>{const d=S.lastDone;S.editAud=false;S.draft={title:'',body:d?d.t+': done.':'',img:S.photos.at(-1)&&d?.photos?S.photos.at(-1):''};show('E1')},
- newupdate:()=>{S.editAud=false;S.draft={title:'',body:'',img:''};show('E1')},
+ sharestep:()=>{S.postBack='D1';const d=S.lastDone;S.editAud=false;S.draft={title:'',body:d?d.t+': done.':'',img:S.photos.at(-1)&&d?.photos?S.photos.at(-1):''};show('E1')},
+ newupdate:()=>{S.postBack=/^G/.test(S.cur)?'G1':'D1';S.editAud=false;S.draft={title:'',body:'',img:''};show('E1')},
  publish:()=>{const aud=AUD[S.audience][0];if(S.editAud){S.updates[0].aud=S.audience;S.editAud=false;show('E5');toast(`Now visible to: ${aud}`);return}
-   const u={body:S.draft.body.trim(),date:'Just now',aud:S.audience,ts:Date.now()};if(S.draft.img)u.img=S.draft.img;S.updates.unshift(u);logAdd('Shared an update');S.draft={title:'',body:'',img:''};show('E5');toast(`Posted · ${aud}`,'Change','!changeaud')},
+   const u={body:S.draft.body.trim(),date:'Just now',aud:S.audience,ts:Date.now()};if(S.draft.img)u.img=S.draft.img;S.updates.unshift(u);logAdd('Shared an update');S.draft={title:'',body:'',img:''};show('E5');if(S.audience===1)toast('Posted to your circle','See it','!seecircle');else if(S.audience===2)toast('Posted to Discover','See it','!seepublic');else toast('Saved to your timeline. Only you can see it','Change','!changeaud')},
+ newpost:()=>ACTS.newupdate(),
+ noproject:()=>toast('Start a project first to post your progress'),
+ commseen:()=>{S.commSeen=true;show('G1')},
+ invite:()=>toast('Inviting people comes later in the prototype'),
+ seecircle:()=>{S.ctab=0;show(S.commSeen?'G1':'G0')},
+ seepublic:()=>{S.ctab=1;show(S.commSeen?'G1':'G0')},
+ togglecircle:()=>{S.inCircle=S.inCircle===false;show('G2');toast(S.inCircle?'Maya is back in your circle':'Maya is no longer in your circle')},
  changeaud:()=>{S.editAud=true;S.audience=S.updates[0]?.aud||0;show('E31')},
  openroutine:()=>{S.bitSel=(S.bits||[]).map(b=>b.k);show('C3')},
  soon:()=>toast('Not designed yet'),
  resetall:()=>{if(!confirm('Delete everything in Poko on this phone and start over? This can’t be undone.'))return;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(IMG_KEY)}catch(e){}RESUME=null;S=fresh();show('A0')},
- 'tab-project':()=>show(S.noProject?'F4':'D1'),'tab-community':()=>show('G1'),'tab-profile':()=>show('F1')
+ 'tab-project':()=>show(S.noProject?'F4':'D1'),'tab-community':()=>show(S.commSeen?'G1':'G0'),'tab-profile':()=>show('F1')
 };
 function signIn(name,email){S.signed=true;S.guest=false;S.name=name;S.email=email;
   if(S.linkCtx){S.linkCtx=false;show('F3');toast('Signed in. Your project is saved to your account.');return}
@@ -1181,6 +1277,8 @@ phone.addEventListener('click',e=>{
   const yc=e.target.closest('[data-ycheck]'); if(yc){const [pi,si]=yc.dataset.ycheck.split('-').map(Number);yc.innerHTML=I.check(24);yc.closest('.yrow').classList.add('going');setTimeout(()=>checkStep(pi,si,true),RM.matches?0:320);return}
   const yu=e.target.closest('[data-yuncheck]'); if(yu){const [pi,si]=yu.dataset.yuncheck.split('-').map(Number);checkStep(pi,si,false);return}
   const ydn=e.target.closest('[data-ydone]'); if(ydn){const pi=+ydn.dataset.ydone,o=S.showDone||(S.showDone=[]),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else o.push(pi);show('D11');return}
+  const ctb=e.target.closest('[data-ctab]'); if(ctb){S.ctab=+ctb.dataset.ctab;show('G1');return}
+  const fl=e.target.closest('[data-follow]'); if(fl){const k=fl.dataset.follow;(S.follow=S.follow||{})[k]=!S.follow[k];show('G1');if(S.follow[k])toast(`Following ${PEOPLE[k].full}`);return}
   const sm=e.target.closest('[data-stepmenu]'); if(sm){S.stepMenu=sm.dataset.stepmenu;show('D11M');return}
   const yp=e.target.closest('[data-yph]'); if(yp){const pi=+yp.dataset.yph,o=Array.isArray(S.planOpen)?S.planOpen:(S.planOpen=[]),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else o.push(pi);show('D11');return}
   const a2=e.target.closest('[data-addstep2]'); if(a2){S.editFrom='D11';S.openPhase=+a2.dataset.addstep2;ACTS.addstep();return}
