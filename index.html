@@ -368,6 +368,33 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .ct > .ill.flexill{flex:0 1 340px;height:auto!important;min-height:120px}
 
 /* installed on the home screen: keep the tab bar clear of the iPhone home indicator */
+/* Dec redesign · onboarding: intro cards, welcome links, one-question setup screens */
+.ct.intro{gap:20px}
+.intro-art{flex:1 1 auto!important;min-height:200px;background:var(--mut);border:1px solid var(--sub);border-radius:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.intro-tx{display:flex;flex-direction:column;gap:6px;text-align:center}
+.ia1{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ia-pill{width:250px;height:60px;border:2px dashed var(--bd);border-radius:30px;display:flex;align-items:center;gap:14px;padding:0 26px;background:#fff}
+.ia-pill span{display:flex;flex-direction:column;gap:7px;flex:1}.ia-pill span i{height:7px;border-radius:4px;background:var(--sub)}
+.ia-steps{display:flex;align-items:center}.ia-steps b{width:30px;height:2px;background:var(--bd)}
+.ia-steps i{width:40px;height:40px;border-radius:50%;border:2px solid var(--p);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:600;font-size:13px;background:#fff}
+.ia-steps i.on{background:var(--p);color:#fff}.ia-steps i.lt{border-color:var(--bd);color:var(--s)}
+.ia-bit{display:flex;align-items:center;gap:12px;border:2px solid var(--p);border-radius:12px;padding:12px 14px;background:#fff;font-size:15px;font-weight:500}
+.ia-bit em{font-style:normal;font-size:12px;background:var(--mut);border-radius:6px;padding:2px 8px}
+.ia-grid{display:grid;grid-template-columns:repeat(6,40px);gap:8px}
+.ia-grid i{height:40px;border-radius:7px;border:1.5px dashed var(--bd);background:#fff}
+.ia-grid i.on{background:var(--p);border:0}.ia-grid i.new{border:2px solid var(--a)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--s)}.dots i.on{background:var(--p);border-color:var(--p)}
+.btn.s.lite{border:1px solid var(--bd);font-weight:500}
+.ulink{border:0;background:none;font:inherit;font-size:14px;line-height:20px;color:var(--s);text-decoration:underline;padding:6px 12px;cursor:pointer}
+.setupbar{flex:none;padding:4px 16px 8px}
+.setupbar .segs i{height:4px;border:0;background:var(--sub)}.setupbar .segs i.on{background:var(--p)}
+.choices{display:flex;flex-direction:column;gap:8px;width:100%}
+.choices.fill{flex:1 1 auto!important;min-height:280px}.choices.fill .choice{flex:1}
+.choice{min-height:72px;border:1px solid var(--bd);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:15px;line-height:20px;color:var(--p);cursor:pointer;padding:10px 16px}
+.choice.on{background:var(--mut);border:1.5px solid var(--p)}
+.choice .ci{display:flex;flex-direction:row;align-items:center;gap:10px}.choice .ci svg{width:22px;height:22px}
+.choices.time .choice{min-height:72px}.choice b{font-weight:600;font-size:16px}.choice small{font-size:12px;color:var(--s)}
 /* hidden test menu (two-finger hold) and the test-mode banner */
 #tmenu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui)}
 #tmenu[hidden],#tbanner[hidden]{display:none}
@@ -431,6 +458,7 @@ radioOff:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="fle
 swOn:'<svg width="51" height="31" viewBox="0 0 51 31" fill="none" style="flex:none"><rect width="51" height="31" rx="15.5" fill="#1A1A1A"/><circle cx="35.5" cy="15.5" r="12.5" fill="white"/></svg>',
 swOff:'<svg width="51" height="31" viewBox="0 0 51 31" fill="none" style="flex:none"><rect x=".75" y=".75" width="49.5" height="29.5" rx="14.75" fill="white" stroke="#5C5C5C" stroke-width="1.5"/><circle cx="15.5" cy="15.5" r="12.5" fill="#5C5C5C"/></svg>',
 glyph:'<svg viewBox="0 0 20 20" fill="none"><path d="M15.83 3.33H4.17C3.25 3.33 2.5 4.08 2.5 5V15C2.5 15.92 3.25 16.67 4.17 16.67H15.83C16.75 16.67 17.5 15.92 17.5 15V5C17.5 4.08 16.75 3.33 15.83 3.33Z" stroke="#1A1A1A" stroke-width="1.67"/><path d="M2.5 14.17L6.67 10L10 13.33L12.5 10.83L17.5 15.83" stroke="#1A1A1A" stroke-width="1.67" stroke-linejoin="round"/><path d="M13.33 8.83C14.07 8.83 14.67 8.24 14.67 7.5C14.67 6.76 14.07 6.17 13.33 6.17C12.6 6.17 12 6.76 12 7.5C12 8.24 12.6 8.83 13.33 8.83Z" fill="#1A1A1A"/></svg>',
+doc:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex:none"><path d="M14 3H6.5C5.67 3 5 3.67 5 4.5V19.5C5 20.33 5.67 21 6.5 21H17.5C18.33 21 19 20.33 19 19.5V8L14 3Z" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/><path d="M14 3V8H19M9 13H15M9 17H15M9 9H11" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 pencil:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3.33 16.67H6.67L15.83 7.5L12.5 4.17L3.33 13.33V16.67Z" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/></svg>',
 music:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18V5L20 3V16" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/><path d="M6 21C7.66 21 9 19.66 9 18C9 16.34 7.66 15 6 15C4.34 15 3 16.34 3 18C3 19.66 4.34 21 6 21Z" stroke="#1A1A1A" stroke-width="2"/><path d="M17 19C18.66 19 20 17.66 20 16C20 14.34 18.66 13 17 13C15.34 13 14 14.34 14 16C14 17.66 15.34 19 17 19Z" stroke="#1A1A1A" stroke-width="2"/></svg>',
 camera:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 8H7L9 5H15L17 8H20V19H4V8Z" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/><path d="M12 16.5C13.93 16.5 15.5 14.93 15.5 13C15.5 11.07 13.93 9.5 12 9.5C10.07 9.5 8.5 11.07 8.5 13C8.5 14.93 10.07 16.5 12 16.5Z" stroke="#1A1A1A" stroke-width="2"/></svg>',
@@ -446,25 +474,28 @@ I.swOn=`<svg width="51" height="31" viewBox="0 0 51 31" fill="none" style="flex:
 I.spinner=I.spinner.replace('stroke="#1A1A1A" stroke-width="3" stroke-linecap','stroke="'+A+'" stroke-width="3" stroke-linecap');
 
 /* ---------- content that depends on the user's answers ---------- */
-const TYPES=['Illustration','Music','Writing','Design','Other'];
-const NOUN=['piece','track','story','screen','part'];
+const TYPES=['Illustration','Music','Writing','Design','Photography','Other'];
+const NOUN=['piece','track','story','screen','photo','part'];
 const TEMPL=[
  [['Ideas',[['Collect 5 references',20],['Sketch {N} rough concepts',40],['Pick one concept per {x}',15]]],['Sketching',[['Sketch layout options for {x1}',25],['Refine the sketch for {x1}',30],['Sketch layout options for {x2}',25],['Refine the sketch for {x2}',30]]],['Final {xs}',[['Ink and colour {x1}',90],['Ink and colour {x2}',90],['Final pass on all {xs}',60]]]],
  [['Ideas',[['Collect 3 reference tracks',20],['Record {N} rough voice-memo ideas',30],['Pick the strongest idea for each {x}',15]]],['Demos',[['Rough demo of {x1}',60],['Arrange {x1}',45],['Rough demo of {x2}',60],['Arrange {x2}',45]]],['Finishing',[['Record final takes',120],['Mix the {xs}',90],['Listen on 3 different devices',30]]]],
  [['Ideas',[['List 10 ideas, no filter',20],['Outline {N} {xs}',40],['Pick the one to start with',10]]],['Drafts',[['Draft {x1}',60],['Reread {x1} and note fixes',20],['Draft {x2}',60],['Reread {x2} and note fixes',20]]],['Editing',[['Edit {x1}',45],['Edit {x2}',45],['Final read-through',30]]]],
  [['Research',[['Collect 5 references',20],['Write the brief in 5 lines',20],['Pick one direction',15]]],['Concepts',[['Rough concepts for {x1}',40],['Refine {x1}',40],['Rough concepts for {x2}',40],['Refine {x2}',40]]],['Final',[['Final version of all {xs}',90],['Prepare files to show',45],['Final check',30]]]],
+ [['Ideas',[['Collect 5 reference photos',20],['Take {N} quick test shots',40],['Pick one idea per {x}',15]]],['Shooting',[['Plan the shoot for {x1}',25],['Shoot {x1}',60],['Plan the shoot for {x2}',25],['Shoot {x2}',60]]],['Editing',[['Edit {x1}',45],['Edit {x2}',45],['Pick the final {xs}',30]]]],
  [['Start',[['Gather what you need',20],['Make a first rough version',40],['Decide what “good enough” means',15]]],['Making',[['Work on {x1}',45],['Review {x1}',20],['Work on {x2}',45],['Review {x2}',20]]],['Finishing',[['Polish',60],['Get feedback from one person',20],['Wrap it up',30]]]]];
 const ROUTS=[
  [['Open the file, change one thing','≈ 2 min · Works on tired days','Keeps the project familiar.',2],['Save one reference','≈ 1 min · Can do from your phone','Feeds the idea without making.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]],
  [['Open the project, loop 8 bars','≈ 2 min · Works on tired days','Keeps the song in your ears.',2],['Hum one idea into a voice memo','≈ 1 min · Can do from your phone','Ideas stay, even small ones.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]],
  [['Write one sentence','≈ 2 min · Works on tired days','The draft keeps moving.',2],['Reread your last paragraph','≈ 1 min · Can do from your phone','You stay in the story.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]],
  [['Open the file, change one thing','≈ 2 min · Works on tired days','Keeps the project familiar.',2],['Save one reference','≈ 1 min · Can do from your phone','Feeds the idea without making.',1],['Write down one idea','≈ 1 min · Any energy level','Your next session starts easier.',1]],
+ [['Take one photo of anything','≈ 2 min · Works on tired days','Keeps your eye warm.',2],['Save one reference','≈ 1 min · Can do from your phone','Feeds the idea without making.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]],
  [['Open the project for 2 minutes','≈ 2 min · Works on tired days','Keeps the project familiar.',2],['Save one thing that inspires you','≈ 1 min · Can do from your phone','Feeds the idea without making.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]]];
-const TIMES=['1–2 h','3–5 h','6+ h'], WEEKLY=[1.5,4,7], SCALE=[.6,1,1.4];
+const TIMES=['1–2 h','3–5 h','6+ h','Whenever I can'], WEEKLY=[1.5,4,7,2], SCALE=[.6,1,1.4,.8];
+const timeTxt=()=>S.time===3?'whatever time you have':`${TIMES[S.time??1]} per week`;
 const SKIP=['short','small','big','new','little','long','full','final','great','good','rough','finished'];
 
 function goalParts(){
-  const t=S.ptype??4, words=(S.goal||'').toLowerCase().match(/[a-z]+|\d+/g)||[];
+  const t=S.ptype??5, words=(S.goal||'').toLowerCase().match(/[a-z]+|\d+/g)||[];
   let n=3,noun=NOUN[t],plural=null;
   const i=words.findIndex(w=>/^\d+$/.test(w));
   if(i>=0){n=Math.max(1,Math.min(+words[i],12));let j=i+1;while(words[j]&&SKIP.includes(words[j]))j++;if(words[j]){const w=words[j];plural=/s$/.test(w)?w:w.replace(/y$/,'ie')+'s';noun=w.replace(/ies$/,'y').replace(/([^s])s$/,'$1');}}
@@ -474,7 +505,7 @@ function goalParts(){
 }
 const fmtMin=m=>m<60?`~ ${m} min`:`~ ${Math.round(m/30)/2} h`;
 function genPlan(){
-  const t=S.ptype??4, g=goalParts(), k=SCALE[S.time??1]*(S.light?.75:1);
+  const t=S.ptype??5, g=goalParts(), k=SCALE[S.time??1]*(S.light?.75:1);
   const x1=g.n>=2?`${g.x} #1`:`the ${g.x}`, x2=g.n>=2?`${g.x} #2`:`the ${g.x}, second pass`;
   const fill=s=>s.replace('{N}',g.n).replace(/\{x1\}/g,x1).replace(/\{x2\}/g,x2).replace(/\{xs\}/g,g.xs).replace(/\{x\}/g,g.x);
   return TEMPL[t].map(([name,steps],pi)=>{
@@ -492,14 +523,14 @@ const curPhase=()=>{const c=curStep();return c?c.pi:S.plan.length-1};
 const planHours=()=>allSteps().reduce((a,s)=>a+s.m,0)/60;
 const weeks=()=>Math.max(1,Math.ceil(planHours()/WEEKLY[S.time??1]));
 const first=()=>(S.name||'').split(' ')[0];
-const routineList=()=>ROUTS[S.ptype??4];
+const routineList=()=>ROUTS[S.ptype??5];
 const routineNow=()=>S.routine===3?{t:S.routineText||'My own routine',dur:'≈ 2 min'}:(()=>{const r=routineList()[Math.max(S.routine,0)];return {t:r[0],dur:`≈ ${r[3]} min`}})();
 const pname=()=>S.pname||'My project';
 const typeLabel=()=>S.ptype!=null?`${TYPES[S.ptype]} project`:'Personal project';
 
 /* ---------- state ---------- */
 function fresh(mode='first'){
-  const base={mode,cur:'A0',signed:false,guest:false,name:'',email:'',pname:'',ptype:null,goal:'',time:null,date:'',light:false,variant:0,plan:[],openPhase:0,editIdx:0,done:0,routine:-1,routineText:'',nudge:false,sw:{},routineDone:false,pieces:[],photos:[],stepPhotos:[],updates:[],draft:{title:'',body:'',img:''},audience:0,log:[],onbDone:false,linkCtx:false,lastPiece:''};
+  const base={mode,cur:'A0',signed:false,guest:false,name:'',email:'',pname:'',ptype:null,stage:null,goal:'',time:null,date:'',light:false,variant:0,plan:[],openPhase:0,editIdx:0,done:0,routine:-1,routineText:'',nudge:false,sw:{},routineDone:false,pieces:[],photos:[],stepPhotos:[],updates:[],draft:{title:'',body:'',img:''},audience:0,log:[],onbDone:false,linkCtx:false,lastPiece:''};
   if(mode==='return'){Object.assign(base,{signed:true,name:'Alex Morgan',email:'alex.morgan@gmail.com',pname:'Poster series',ptype:0,goal:'Finish 3 posters I am proud to show',time:1,routine:0,onbDone:true,done:5,
     pieces:['v','r','s','v','p','r','s','v','r'],log:[{t:'Added 2 references',d:'Yesterday'},{t:'Finished: Refine the sketch for poster #1',d:'3 days ago'}]});}
   return base;
@@ -517,7 +548,7 @@ let frozen=false; // test mode from the hidden menu: nothing is saved
 function save(){
   if(frozen) return;
   try{
-    const {_undo,fileCtx,...keep}=S; keep.savedDay=dayKey();
+    const {_undo,fileCtx,...keep}=S; keep.savedDay=dayKey(); keep.v=2;
     const imgs=[], idx=new Map();
     const json=JSON.stringify(keep,(k,v)=>{if(typeof v==='string'&&v.startsWith('data:')){if(!idx.has(v)){idx.set(v,imgs.length);imgs.push(v)}return '@img:'+idx.get(v)}return v});
     localStorage.setItem(IMG_KEY,JSON.stringify(imgs)); localStorage.setItem(SAVE_KEY,json);
@@ -527,12 +558,13 @@ const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,300)};
 function restore(){
   let d; try{ const imgs=JSON.parse(localStorage.getItem(IMG_KEY)||'[]'); d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null',(k,v)=>typeof v==='string'&&v.startsWith('@img:')?imgs[+v.slice(5)]:v) }catch(e){}
   if(!d||typeof d!=='object') return;
+  if(!(d.v>=2)){ if(d.ptype===4) d.ptype=5; if(d.cur==='A8') d.cur='F4'; }  // saved before the Dec redesign: "Other" moved to 5, old A8 is now F4
   S=Object.assign(fresh(d.mode||'first'),d);
   if(d.savedDay&&d.savedDay!==dayKey()){ S.routineDone=false; S.log.forEach(l=>l.n=0); }  // a new day: today's routine is open again
   S.log.forEach(l=>{if(l.ts)l.d=ago(l.ts)}); S.updates.forEach(u=>{if(u.ts)u.date=ago(u.ts)});
   /* reopen where it makes sense: home once set up, otherwise the onboarding screen you were on */
-  const c=S.cur, back={A0:'A1',A2:S.linkCtx?'F3':'A1',A2b:S.linkCtx?'F3':'A1',B1:S.plan.length?'B2':'A7',C1:'C2'};
-  RESUME=S.onbDone?(S.noProject?'A8':'D1'):(back[c]||c||'A1');
+  const c=S.cur, back={A0:'A1',A2:S.linkCtx?'F3':'A1',A2b:S.linkCtx?'F3':'A1',B1:S.plan.length?'B2':'A8',C1:'C2'};
+  RESUME=S.onbDone?(S.noProject?'F4':'D1'):(back[c]||c||'A1');
 }
 restore();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -588,7 +620,7 @@ SC.A0=()=>scr(`${sb()}<div class="ct p16" style="align-items:center;justify-cont
 const welcome=()=>`${sb()}<div class="ct p16" style="align-items:center;text-align:center">
   <div style="width:56px;height:56px;border-radius:16px;background:var(--mut);display:flex;align-items:center;justify-content:center"><span class="c12">Logo</span></div>
   ${ill('Idea turning into finished work',340).replace('class="ill"','class="ill flexill"')}<p class="h24">Turn your ideas into finished work</p><p class="b15">Break projects into small steps and keep going, one day at a time.</p><div class="sp"></div></div>
-  <div class="ba" style="gap:8px">${btn(gmark()+'Continue with Google','p gbtn','A2')}${btn('Continue without an account','t q','!guest')}<p class="c13" style="text-align:center">By continuing, you agree to our Terms and Privacy Policy.</p></div>${hi()}`;
+  <div class="ba" style="gap:8px">${btn('Continue with Email','s lite','!soon')}${btn(gmark()+'Continue with Google','p gbtn','A2')}<button type="button" class="ulink" data-act="guest">Continue without account</button><p class="c13" style="text-align:center">By continuing, you agree to our <u>Terms</u> and <u>Privacy Policy</u>.</p></div>${hi()}`;
 SC.A1=()=>scr(welcome());
 SC.A2=()=>scr(welcome()+scrim('cancelgoogle')+`<div class="gsheet">
   <div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;gap:8px;align-items:center">${gmark(1)}<p class="c13m">Sign in with Google</p></div><p class="h20">Choose an account</p><p class="b14">to continue to Poko</p></div>
@@ -598,45 +630,37 @@ SC.A2=()=>scr(welcome()+scrim('cancelgoogle')+`<div class="gsheet">
 SC.A2b=()=>scr(`${sb()}${nb({l:'close',lgo:'A2',t:'Google'})}<div class="ct"><div style="display:flex;gap:8px;align-items:center">${gmark(1)}<p class="c13m">Sign in with Google</p></div><p class="h24">Use another account</p>
   ${field({label:'Your name',bind:'gName',ph:'First and last name'})}${field({label:'Email',bind:'gEmail',ph:'you@gmail.com',type:'email'})}${info('Stand-in for Google’s own sign-in, so a test participant can use their own name.')}</div>
   <div class="ba">${btn('Continue','p','!otheracc',' data-req="gName"')}</div>${hi()}`);
-/* Setup chat with Poko: one question at a time, the previous exchange fades above */
-const CHAT=['A3','A4','A5','A6','A7'];
-const KIND_REACT=['Got it. Something to look at.','Got it. Something to listen to.','Got it. Something to read.','Got it. Something people will use.','Got it.'];
-const KINDS=['Illustration','Music','Writing','Design','Something else'];
-function reactFor(step){
-  if(step==='A3') return `Hi ${esc(first())}! Let’s set up your first project.`;
-  if(step==='A4') return `“${esc(S.pname)}” — nice. Let’s get it out of your head.`;
-  if(step==='A5') return KIND_REACT[S.ptype??4];
-  if(step==='A6'){const m=/\d+/.test(S.goal||'');const gp=goalParts();return m?`${gp.n} ${esc(gp.xs)}. Let’s plan backwards from that.`:'Clear goal. Let’s plan backwards from that.'}
-  return '';
-}
-const QS={A3:{q:'Hi! I’m Poko. What should we call you?',bind:'name',ph:'Your name'},A4:{q:'What are you making?',bind:'pname',ph:'A working title is enough'},A5:{q:'What kind of project is it?',opts:KINDS,key:'ptype'},A6:{q:'What would “done” look like?',bind:'goal',ph:'e.g. Finish 3 posters I’m proud to show'},A7:{q:'How much time can you give it each week? A rough guess is fine.',opts:['1–2 hours','3–5 hours','6+ hours'],key:'time'}};
-const ANS={A3:()=>S.name,A4:()=>S.pname,A5:()=>KINDS[S.ptype??4],A6:()=>S.goal};
-function chatPrev(id){ if(id==='A4') return S.askedName?'A3':null; return CHAT[CHAT.indexOf(id)-1]; }
-function chatScr(id){
-  const c=QS[id], p=chatPrev(id);
-  let hist='';
-  if(p) hist=`<div class="ex">${p==='A3'?'':`<p class="hq">${QS[p].q}</p><p class="ha">${esc(ANS[p]())}</p>`}<p class="hr">${reactFor(p)}</p></div>`;
-  else if(id==='A4') hist=`<div class="ex"><p class="hr">Hi ${esc(first())}! Let’s set up your first project.</p></div>`;
-  const ans=c.opts?`<div class="opts">${c.opts.map((o,i)=>`<button type="button" class="btn s opt" data-ans="${c.key}" data-v="${i}">${o}</button>`).join('')}</div>`
-    :`<div class="arow"><span class="inp"><input data-bind="${c.bind}" value="${esc(getB(c.bind)||'')}" placeholder="${esc(c.ph)}" autocomplete="off" enterkeyhint="send"></span><button type="button" class="send" aria-label="Send" data-act="chatsend" data-req="${c.bind}">${I.chev.replace(/#1A1A1A/g,'#fff')}</button></div>`;
-  const backTo=p||'A1';
-  return scr(`${sb()}${nb({l:'back',lgo:backTo,r:'Skip',rgo:'!skiponb'})}<div class="ct chat"><div class="comp">${ill('Poko',72,72)}</div><div class="conv">${hist}<div class="curq"><p class="h20 tw" data-tw="${esc(c.q)}">${c.q}</p>${ans}</div></div></div>${hi()}`);
-}
-CHAT.forEach(id=>SC[id]=()=>chatScr(id));
-SC.A8=()=>scr(`${sb()}<div class="ct p16"><div style="display:flex;gap:12px;align-items:center"><p class="h28" style="flex:1">Your projects</p><span class="av s40">${S.name?ini():'?'}</span></div>
+/* Intro: 3 swipeable cards before Welcome (Skip → Welcome) */
+const INTRO=[
+ ['Big projects, small steps','No pressure to finish everything at once.',()=>`<div class="ia1"><div class="ia-pill">${I.doc}<span><i></i><i style="width:60%"></i></span></div>${I.chev.replace('<svg','<svg style="transform:rotate(90deg)"')}<div class="ia-steps"><i class="on">1</i><b></b><i>2</i><b></b><i class="lt">3</i></div></div>`],
+ ['Meet “Bits”','A tiny step for low-energy days. Every bit counts.',()=>`<div class="ia1"><svg width="40" height="26" viewBox="0 0 40 26" fill="none"><rect x="1" y="1" width="33" height="24" rx="5" stroke="#1A1A1A" stroke-width="2"/><rect x="5" y="5" width="6" height="16" rx="2" fill="#F2545B"/><path d="M37 9V17" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/></svg><div class="ia-bit"><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="#1A1A1A"/><path d="M6 11.5L9.5 15L16 8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Save one reference</span><em>1 min</em></div></div>`],
+ ['Each step adds a piece','Collect pieces with your steps to your collection.',()=>`<div class="ia-grid">${Array.from({length:24},(_,i)=>`<i class="${i<9?'on':i===9?'on new':''}"></i>`).join('')}</div>`]];
+INTRO.forEach(([t,s,art],n)=>{const id='A1'+'abc'[n];SC[id]=()=>scr(`${sb()}${nb({r:'Skip',rgo:'A1'})}<div class="ct p16 intro"><div class="intro-art">${art()}</div><div class="intro-tx"><p class="h24">${t}</p><p class="b15">${s}</p></div><div class="dots">${INTRO.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('')}</div></div><div class="ba">${btn(n<2?'Next':'Get started','p',n<2?'A1'+'abc'[n+1]:'A1')}</div>${hi()}`,'swipe')});
+
+/* Project setup: one question per screen, 4 steps with a progress bar (guests are asked their name first) */
+SC.A3=()=>scr(`${sb()}${nb({l:'back',lgo:'A1',r:'Skip',rgo:'!skiponb'})}<div class="ct"><div class="comp" style="align-self:center">${ill('Poko',72,72)}</div><p class="h20">Hi! I’m Poko. What should we call you?</p>${field({bind:'name',ph:'Your name'})}${btn('Get started','p enter','!namedone',' data-req="name"')}</div>${hi()}`);
+SC.A4=()=>scr(`${sb()}${nb({l:'back',lgo:S.askedName?'A3':'A1',r:'Skip',rgo:'!skiponb'})}<div class="ct center"><div class="comp" style="align-self:center">${ill('Poko',72,72)}</div><div class="sp"></div><p class="h24" style="color:var(--s)">Hi ${esc(first()||'there')}!</p><p class="h24" style="color:var(--s)">Let’s set up your first project.</p><div class="sp"></div></div><div class="ba">${btn('Next','p','A5')}</div>${hi()}`);
+const setup=(n,back,body,next,req,t='')=>scr(`${sb()}${nb({l:'back',lgo:back,t,r:'Skip',rgo:'!skiponb'})}<div class="setupbar">${segs(4,n)}</div><div class="ct">${body}</div><div class="ba">${btn('Continue','p enter',next,` data-req="${req}"`)}</div>${hi()}`);
+const choices=(key,items,cls='')=>`<div class="choices ${cls}">${items.map((it,i)=>`<button type="button" class="choice${S[key]===i?' on':''}" data-choose="${key}" data-v="${i}">${it}</button>`).join('')}</div>`;
+const TYPE_ICONS=[I.image,I.music,I.doc,I.pencil,I.camera,I.plus];
+SC.A5=()=>setup(1,'A4',`<p class="h20">What kind of project is it?</p>${choices('ptype',TYPES.map((t,i)=>`<span class="ci">${TYPE_ICONS[i]}${i===5?'Something else':t}</span>`))}`,'A6','ptype');
+SC.A6=()=>setup(2,'A5',`<p class="h20">Where are you with it?</p>${choices('stage',['Just starting','Already started'],'fill')}`,'A7','stage');
+SC.A7=()=>setup(3,'A6',`<p class="h20">Would you like to name this project?</p>${field({bind:'pname',ph:'Poster series'})}`,'A8','pname');
+SC.A8=()=>setup(4,'A7',`<div style="display:flex;flex-direction:column;gap:4px"><p class="h20">How much time do you want to spend working on this project?</p><p class="c13">A rough guess is fine.</p></div>${choices('time',TIMES.map((t,i)=>i<3?`<b>${t}</b><small>/ week</small>`:`<b>${t}</b>`),'time')}`,'!buildplan','time',esc(pname()));
+SC.F4=()=>scr(`${sb()}<div class="ct p16"><div style="display:flex;gap:12px;align-items:center"><p class="h28" style="flex:1">Your projects</p><span class="av s40">${S.name?ini():'?'}</span></div>
   <div style="border:1px solid var(--sub);border-radius:12px;padding:24px 16px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">${ill('Illustration',120,120)}<p class="h20">Nothing here yet</p><p class="b15">Start with one idea. Poko will help you take the first small step.</p>${btn('Start a project','p','!startproject')}</div></div>${tabbar('project')}${hi()}`);
 
 /* B · AI plan */
 const planStp=()=>`<div class="stp"><p class="ov">Your plan</p></div>`;
-SC.B1=()=>scr(`${sb()}${nb({l:'back',lgo:'A7',t:esc(pname())})}<div class="ct g12"><p class="h24">Building your plan…</p><p class="b15">Based on “${esc(S.goal)}” and ${TIMES[S.time??1]} per week.</p>
+SC.B1=()=>scr(`${sb()}${nb({l:'back',lgo:'A8',t:esc(pname())})}<div class="ct g12"><p class="h24">Building your plan…</p><p class="b15">Based on your ${esc(typeLabel().toLowerCase())} and ${timeTxt()}.</p>
   <div style="display:flex;gap:10px;align-items:center">${I.spinner}<p class="l14m">Usually takes a few seconds</p></div>${[0,1,2].map(()=>`<div class="sk"><i style="width:200px"></i><i style="width:140px"></i><i style="width:240px"></i></div>`).join('')}</div>
-  <div class="ba">${btn('Cancel','s','A7')}</div>${hi()}`);
+  <div class="ba">${btn('Cancel','s','A8')}</div>${hi()}`);
 function planBase(){
   const n=allSteps().length;
   const step=(s,pi,si,isFirst)=>`<button type="button" class="ps" data-edit="${pi}-${si}" style="background:none;border:0;cursor:pointer;font-family:inherit;color:inherit;text-align:left">${I.radioOff}<span class="x"><p class="l14m">${esc(s.t)}</p><p class="c12">${fmtMin(s.m)}</p></span>${isFirst?'<span class="tag mu">First</span>':''}</button>`;
   const phase=(p,pi)=>{const h=Math.round(p.steps.reduce((a,s)=>a+s.m,0)/30)/2;const open=S.openPhase===pi;
     return `<div class="card o" style="gap:4px"><button type="button" class="phead" data-phase="${pi}" style="background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:inherit;text-align:left"><p class="l15s">Phase ${pi+1} · ${esc(p.name)}</p><p class="c13">${p.steps.length} steps · ${h} h</p></button>${open?p.steps.map((s,si)=>step(s,pi,si,pi===0&&si===0)).join('')+ta('Add a step','!addstep',I.plus20):''}</div>`};
-  return `${sb()}${nb({l:'back',lgo:'A7',t:esc(pname()),r:'Edit',rgo:'B21'})}<div class="ct g12"><p class="h24">Here is a plan to start with</p><p class="b15">${S.plan.length} phases · about ${weeks()} weeks at ${TIMES[S.time??1]} / week.</p>
+  return `${sb()}${nb({l:'back',lgo:'A8',t:esc(pname()),r:'Edit',rgo:'B21'})}<div class="ct g12"><p class="h24">Here is a plan to start with</p><p class="b15">${S.plan.length} phases · about ${weeks()} weeks at ${S.time===3?'your own pace':TIMES[S.time??1]+' / week'}.</p>
   ${S.plan.map(phase).join('')}</div>
   <div class="ba">${btn(`Start with “${esc(allSteps()[0]?.t||'')}”`,'p',S.onbDone?'D1':'C3P')}</div>${hi()}`;
 }
@@ -752,7 +776,7 @@ SC.G1=()=>{const mine=S.updates.filter(u=>u.aud>0);return scr(`${sb()}${nb({t:'C
 
 /* ---------- flow map ---------- */
 const ROWS=[
- ['A','Onboarding & sign-up','Welcome → Google → setup chat with Poko (or Skip)',[['A0','App launch'],['A1','Welcome'],['A2','Google account picker',1],['A2b','Google · other account',1],['A3','Chat · your name (guests)',1],['A4','Chat · what you’re making',1],['A5','Chat · kind of project',1],['A6','Chat · what “done” looks like',1],['A7','Chat · time per week',1],['A8','Home — no project yet',1]]],
+ ['A','Onboarding & sign-in','Intro → Welcome → Google → project setup (or Skip)',[['A0','App launch'],['A1a','Intro 1 · the loop',1],['A1b','Intro 2 · Bits',1],['A1c','Intro 3 · the puzzle',1],['A1','Welcome / sign-in'],['A2','Pick a Google account'],['A2b','Google · other account'],['A3','Your name (guests only)'],['A4','Let’s set up your project'],['A5','Project type'],['A6','Project stage',1],['A7','Name project'],['A8','Time per week'],['F4','Your projects — none yet']]],
  ['B','AI plan','Generating → review → change / edit → ready → routine',[['B1','Building the plan'],['B2','Plan review'],['B21','Change the plan (sheet)',1],['B3','Edit step (sheet)'],['C3P','Pick a routine (onboarding)']]],
  ['C','Stupid Routine setup','From the routine card on home or Settings',[['C1','Suggestions loading'],['C2','Routine suggestions'],['C3','Routine selected'],['C4','Write my own (sheet)']]],
  ['D','Project home & rewards','Daily loop: step, routine, today’s piece, puzzle',[['D1','Project home'],['D2','Home — routine done'],['D3','Today’s piece',1],['D4','Home — piece added'],['D5A','Step detail'],['D5','Step — photo tile earned'],['D8','Step done'],['D6','Your puzzle'],['D61','How pieces work',1],['D7','Reward settings (sheet)']]],
@@ -762,15 +786,19 @@ const NAMES={};ROWS.forEach(r=>r[3].forEach(s=>NAMES[s[0]]=s));
 const ORDER=ROWS.flatMap(r=>r[3].map(s=>s[0]));
 const NOTES={
  A0:'App launch. First launch → Welcome; returning signed-in user → Today’s piece / Project home.',
- A1:'CHANGED · Sign-up is the first, main action: “Continue with Google” (also logs a returning user in). “Continue without an account” is a quiet text button → setup chat, where Poko first asks for a name.',
- A2:'NEW · System Google account picker. Tap an account → setup chat; the name comes from Google. Tap outside → back to Welcome.\n⚠ Still to design: Google error / cancelled sign-in.',
+ A1a:'NEW · Intro, 3 cards: the loop, “Bits”, the puzzle. Swipe or “Next”; “Skip” → Welcome.',
+ A1b:'NEW · Intro 2: Bits are tiny steps for low-energy days.',
+ A1c:'NEW · Intro 3: each step adds a piece to your collection. “Get started” → Welcome.',
+ A1:'CHANGED · Adds “Continue with Email” (not designed yet). “Continue without account” is a quiet link → asks for a name.\n⚠ Still to design: offline, email sign-in and its errors.',
+ A2:'System Google account picker. Tap an account → project setup; the name comes from Google. Tap outside → back to Welcome.\n⚠ Still to design: Google error / cancelled sign-in.',
  A2b:'PROTOTYPE ONLY · Stand-in for Google’s own screens, so a test participant can type their own name. Not a screen we design.',
- A3:'NEW · No intro screen any more: the setup chat greets and explains. Guests only: Poko asks for a name (after Google the name is known, so this step is skipped). “Skip” on every step → A8.',
- A4:'NEW · One question at a time; the previous answer and Poko’s reaction fade above. Live: Poko reacts to what you type. Send with the button or Enter.',
- A5:'NEW · Tap a type to answer: no “Continue”. The type changes the plan and the routine ideas.',
- A6:'NEW · Live: the number and noun in the goal shape the plan (“3 posters” → steps for poster #1 and #2) and Poko’s reaction.',
- A7:'NEW · Tap a time → the plan is built. Target date is no longer asked in onboarding (set it later in the plan).',
- A8:'NEW · Home with no project yet, after “Skip”. “Start a project” → the setup chat.',
+ A3:'CHANGED · Guests only: a plain form instead of the chat. “Skip” on every setup step → Your projects (empty).',
+ A4:'CHANGED · Greeting on its own screen, before the 4 setup questions.',
+ A5:'CHANGED · Step 1 of 4. Photography added. The type shapes the plan and the Bits ideas.\n⚠ Skip setup: defaults, answer later in settings (not designed).',
+ A6:'NEW · Step 2 of 4: just starting or already started.',
+ A7:'CHANGED · Step 3 of 4: the project name now comes after type and stage.\n⚠ Empty or too long: inline hint (not designed).',
+ A8:'CHANGED · Step 4 of 4, with “Whenever I can”. Continue → the plan is built. The “what does done look like” question is gone.',
+ F4:'Your projects with nothing yet, after “Skip”. “Start a project” → project setup.',
  B2:'CHANGED · Lighter: no “Your plan” label, no “Edit” on each step (tap a step to edit it), no “Save plan, start later”. Plan actions sit in “Edit” (B2.1). “Start with …” → pick a routine (“Plan ready” screen removed).\n⚠ 6 · AI-failure state still missing (US-14).',
  B21:'NEW · Plan actions in one sheet. “Make it lighter” and “Get a different plan” rebuild the plan for real here.',
  C3P:'CHANGED · Last onboarding step. “Use this routine” or “Skip” → Project home. “Customize it first” removed: “Write my own” opens the sheet.',
@@ -794,7 +822,7 @@ const fileIn=document.getElementById('file');
 let timer=null, toastT=null;
 const SHEET_BASE={B21:'B2',B3:'B2',C4:'C3',D7:'D6',A2:'A1'};
 function show(id){
-  if(id==='@next'){ id=RESUME||(S.mode==='return'?'D3':'A1'); RESUME=null; }
+  if(id==='@next'){ id=RESUME||(S.mode==='return'?'D3':'A1a'); RESUME=null; }
   if(!SC[id]) id='A1';
   if(!S.plan.length && !S.noProject && /^(B2|B21|B3|B4|D|E|F|G1|C)/.test(id) && id!=='B1'){ if(!S.pname) {S.pname='Poster series';S.ptype=0;S.goal='Finish 3 posters I am proud to show';S.time=1;} S.plan=genPlan(); }
   if(id==='C3P'||id==='C4') {}
@@ -838,8 +866,9 @@ fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(!f)return;const
 const ACTS={
  splashskip:()=>show('@next'),
  guest:()=>{S.guest=true;S.signed=false;S.askedName=true;show('A3')},
- skiponb:()=>{S.noProject=true;S.onbDone=true;show('A8')},
- startproject:()=>{S.noProject=false;S.onbDone=false;S.pname='';S.goal='';S.ptype=null;S.time=null;show(S.signed||S.name?'A4':'A3')},
+ skiponb:()=>{S.noProject=true;S.onbDone=true;show('F4')},
+ namedone:()=>{S.name=(S.name||'').trim();if(S.name)show('A4')},
+ startproject:()=>{S.noProject=false;S.onbDone=false;S.pname='';S.goal='';S.ptype=null;S.stage=null;S.time=null;show(S.signed||S.name?'A4':'A3')},
  chatsend:()=>{const i=CHAT.indexOf(S.cur);if(i<0)return;const c=QS[S.cur];const v=getB(c.bind);if(!v||!String(v).trim())return;setB(c.bind,String(v).trim());show(CHAT[i+1])},
  cancelgoogle:()=>show(S.linkCtx?'F3':'A1'),
  pickacc:()=>signIn('Alex Morgan','alex.morgan@gmail.com'),
@@ -878,7 +907,7 @@ const ACTS={
  openroutine:()=>show('C2'),
  soon:()=>toast('Not designed yet'),
  resetall:()=>{if(!confirm('Delete everything in Poko on this phone and start over? This can’t be undone.'))return;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(IMG_KEY)}catch(e){}RESUME=null;S=fresh();show('A0')},
- 'tab-project':()=>show(S.noProject?'A8':'D1'),'tab-community':()=>show('G1'),'tab-profile':()=>show('F1')
+ 'tab-project':()=>show(S.noProject?'F4':'D1'),'tab-community':()=>show('G1'),'tab-profile':()=>show('F1')
 };
 function signIn(name,email){S.signed=true;S.guest=false;S.name=name;S.email=email;
   if(S.linkCtx){S.linkCtx=false;show('F3');toast('Signed in. Your project is saved to your account.');return}
@@ -886,15 +915,20 @@ function signIn(name,email){S.signed=true;S.guest=false;S.name=name;S.email=emai
 /* inputs */
 phone.addEventListener('focusin',e=>{if(e.target.dataset?.bind==='edit.t'&&S.adding)e.target.select()});
 phone.addEventListener('input',e=>{const b=e.target.dataset?.bind;if(!b)return;setB(b,e.target.value);refreshReq();saveSoon()});
+/* intro cards: swipe left / right */
+let swX=null,swY=null;
+phone.addEventListener('touchstart',e=>{if(e.touches.length===1&&e.target.closest('.scr.swipe')){swX=e.touches[0].clientX;swY=e.touches[0].clientY}else swX=null},{passive:true});
+phone.addEventListener('touchend',e=>{if(swX==null)return;const dx=e.changedTouches[0].clientX-swX,dy=e.changedTouches[0].clientY-swY;swX=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;const i='abc'.indexOf(S.cur.slice(2));if(S.cur.slice(0,2)!=='A1'||i<0)return;if(dx<0)show(i<2?'A1'+'abc'[i+1]:'A1');else if(i>0)show('A1'+'abc'[i-1])},{passive:true});
 /* chips, switches and durations change data without changing screen: save after every tap too */
 phone.addEventListener('click',saveSoon);
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
-phone.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const p=phone.querySelector('.send:not(.d), .ba .btn.p:not(.d), .sheet .btn.p:not(.d)');p&&p.click()}});
+phone.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const p=phone.querySelector('.btn.enter:not(.d), .send:not(.d), .ba .btn.p:not(.d), .sheet .btn.p:not(.d)');p&&p.click()}});
 phone.addEventListener('click',e=>{
   if(e.target.closest('input,textarea,label'))return;
   const b0=e.target.closest('.btn.d'); if(b0){const f=phone.querySelector('[data-bind]');f&&f.focus();return}
   const an=e.target.closest('[data-ans]'); if(an){S[an.dataset.ans]=+an.dataset.v;an.classList.add('on');setTimeout(()=>{if(S.cur==='A5')show('A6');else if(S.cur==='A7'){S.light=false;S.variant=0;show('B1')}},220);return}
+  const cz=e.target.closest('[data-choose]'); if(cz){S[cz.dataset.choose]=+cz.dataset.v;cz.parentElement.querySelectorAll('[data-choose]').forEach(c=>c.classList.toggle('on',c===cz));refreshReq();return}
   const pick=e.target.closest('[data-pick]'); if(pick){S.routine=+pick.dataset.pick;show(S.cur==='C3P'?'C3P':'C3');return}
   const ph=e.target.closest('[data-phase]'); if(ph){S.openPhase=S.openPhase===+ph.dataset.phase?-1:+ph.dataset.phase;show('B2');return}
   const ed=e.target.closest('[data-edit]'); if(ed){S.adding=false;S.editIdx=ed.dataset.edit;const [pi,si]=S.editIdx.split('-').map(Number);const s=S.plan[pi].steps[si];S.edit={t:s.t,m:[10,20,40,60].reduce((a,d)=>Math.abs(d-s.m)<Math.abs(a-s.m)?d:a)};show('B3');return}
@@ -913,7 +947,7 @@ function flash(){phone.classList.add('flash');setTimeout(()=>{if(!hotOn)phone.cl
 const map=document.getElementById('map'), pickEl=document.getElementById('pick');
 map.innerHTML=ROWS.map(r=>`<section class="row"><header><h3>${r[0]} · ${r[1]}</h3>${r[2]?`<p>${r[2]}</p>`:''}</header><ul>${r[3].map(s=>`<li><button type="button" data-jump="${s[0]}"><code>${s[0]}</code><span>${s[1]}</span>${s[2]?'<em class="added">new</em>':''}</button></li>`).join('')}</ul></section>`).join('');
 pickEl.innerHTML=ROWS.map(r=>`<optgroup label="${r[0]} · ${r[1]}">${r[3].map(s=>`<option value="${s[0]}">${s[0]} · ${s[1]}${s[2]?' (new)':''}</option>`).join('')}</optgroup>`).join('');
-function jump(id){ if(id==='A8'){S.noProject=true} else if(!/^A/.test(id)){S.noProject=false} if(['A4','A5','A6','A7'].includes(id)){ if(!S.name){S.name='Alex Morgan';S.email='alex.morgan@gmail.com';S.signed=true} if(id!=='A4'&&!S.pname){S.pname='Poster series'} if(['A6','A7'].includes(id)&&S.ptype==null)S.ptype=0; if(id==='A7'&&!S.goal)S.goal='Finish 3 posters I’m proud to show'; } if(id==='D2'&&!S.routineDone){if(S.routine<0)S.routine=0;S.routineDone=true;} if(id==='C3'&&S.routine<0)S.routine=0; if(id==='C4')S.routineDraft=S.routineText||''; if(id==='D8'&&!S.lastDone){S.lastDone={t:(curStep()||{t:'Step'}).t,photos:0}} if(id==='E31'&&!S.draft.body)S.draft.body='Work in progress'; if(id==='E5'&&!S.updates.length){S.updates.unshift({body:'Work in progress',date:'Just now',aud:0})} if((id==='B3')){S.adding=false;S.editIdx='0-1';S.plan.length||(S.plan=genPlan());const s=S.plan[0].steps[1];S.edit={t:s.t,m:40}} if(id==='A3'){S.guest=true;S.signed=false;S.askedName=true;S.name=''} show(id)}
+function jump(id){ if(id==='F4'){S.noProject=true} else if(!/^A/.test(id)){S.noProject=false} if(['A4','A5','A6','A7','A8'].includes(id)){ if(!S.name){S.name='Alex Morgan';S.email='alex.morgan@gmail.com';S.signed=true} if(['A8'].includes(id)&&!S.pname){S.pname='Poster series'} if(['A6','A7','A8'].includes(id)&&S.ptype==null)S.ptype=0; if(['A7','A8'].includes(id)&&S.stage==null)S.stage=0; } if(id==='D2'&&!S.routineDone){if(S.routine<0)S.routine=0;S.routineDone=true;} if(id==='C3'&&S.routine<0)S.routine=0; if(id==='C4')S.routineDraft=S.routineText||''; if(id==='D8'&&!S.lastDone){S.lastDone={t:(curStep()||{t:'Step'}).t,photos:0}} if(id==='E31'&&!S.draft.body)S.draft.body='Work in progress'; if(id==='E5'&&!S.updates.length){S.updates.unshift({body:'Work in progress',date:'Just now',aud:0})} if((id==='B3')){S.adding=false;S.editIdx='0-1';S.plan.length||(S.plan=genPlan());const s=S.plan[0].steps[1];S.edit={t:s.t,m:40}} if(id==='A3'){S.guest=true;S.signed=false;S.askedName=true;S.name=''} show(id)}
 map.addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b) jump(b.dataset.jump)});
 pickEl.addEventListener('change',()=>jump(pickEl.value));
 let notesOn=false, hotOn=false;
