@@ -549,6 +549,7 @@ button.av{border:0;cursor:pointer;font-family:inherit;color:var(--p)}
 .gtitle{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .gtags{display:flex;gap:8px;margin:4px 0}
 .mr2{display:flex;gap:12px;align-items:center}
+.stepchip{display:flex;gap:8px;align-items:center;background:var(--a-soft);border-radius:10px;padding:10px 12px;font-size:13px;line-height:18px;color:var(--s)}.stepchip b{color:var(--p);font-weight:600}.stepchip svg{flex:none;width:18px;height:18px}
 .att2{display:flex;gap:12px}.att2 button{width:58px;height:58px;border-radius:10px;background:var(--mut);border:0;font:inherit;font-size:12px;color:var(--s);cursor:pointer}
 .audc{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px;border:1px solid var(--sub);border-radius:12px;background:#fff;font:inherit;color:var(--p);text-align:left;cursor:pointer}
 .audc.on{background:var(--a-soft);border:1.5px solid var(--a);padding:13.5px}
@@ -906,7 +907,7 @@ function projCard(){
   const c=curStep();
   if(!c) return `<div class="pcard"><p class="tov">Plan complete</p><p class="pt">Every step is done.</p><p class="pdesc">Want to show what you made?</p><div class="two">${btn('View plan','s lite2','!viewplan')}${btn('Share progress','p','E1')}</div></div>`;
   const {p,dip}=phaseInfo();
-  return `<div class="pcard"><p class="tov">Current step</p><p class="pt">${esc(c.t)}</p><p class="pdesc">${stepHint(c)}</p>${segs(p.steps.length,dip)}<div class="two">${btn('View plan','s lite2','!viewplan')}${btn('Upload result','p','D5A')}</div></div>`;
+  return `<div class="pcard"><p class="tov">Current step</p><p class="pt">${esc(c.t)}</p><p class="pdesc">${stepHint(c)}</p>${segs(p.steps.length,dip)}<div class="two">${btn('View plan','s lite2','!viewplan')}${btn('Upload result','p','!uploadresult')}</div></div>`;
 }
 function homeInner(toast){
   return `<div class="hscroll"><div class="cover" style="background:${coverBg()}"><div class="cvtop"></div><div class="cvbot"></div><div class="sb w"><span>9:41</span>${I.sys}</div>
@@ -1001,7 +1002,7 @@ SC.D5=()=>{const c=curStep();const ph=S.stepPhotos;return scr(`${sb()}${nb({l:'b
 SC.D8=()=>{const d=S.lastDone||{t:'Step'},nx=curStep();return scr(`${sb()}${nb({})}<div class="ct center" style="padding-top:24px">${ill('Small calm celebration',160,160)}<p class="h24">${esc(d.t)}: done.</p><p class="b15">${d.photos?`You added ${d.photos} photo${d.photos>1?'s':''} of what you made. That’s a real step forward.`:'One more step behind you. That’s a real step forward.'}</p>
   <button type="button" class="card m" style="flex-direction:row;gap:12px;align-items:center;border:0;cursor:pointer;font:inherit;color:inherit;width:100%" data-go="D6"><span class="rart sm">${I_IMG}</span><div style="flex:1;display:flex;flex-direction:column;gap:2px;text-align:left"><p class="ov">Special rewards</p><p class="l15s">${rewardList().filter(x=>x[2]===1).length} of 6 earned</p></div>${I.chev}</button>
   ${nx?summary('Up next',esc(nx.t),`${fmtMin(nx.m).replace('~','≈')} · Phase ${nx.pi+1} · ${esc(S.plan[nx.pi].name)}`):''}</div>
-  <div class="ba">${btn('Back to my project','p','D1')}${btn('Share this progress','t','!sharestep')}</div>${hi()}`)};
+  <div class="ba">${btn('Back to my project','p','D1')}${d.posted?'':btn('Share this progress','t','!sharestep')}</div>${hi()}`)};
 const legend=(k,n,h)=>`<div class="legend-row">${tile(k,'width:28px;height:28px')}<div style="display:flex;flex-direction:column"><p class="l14s">${n}</p><p class="c13">${h}</p></div></div>`;
 function puzzleBody(){
   let pc=0;const cells=Array.from({length:24},(_,i)=>{const k=S.pieces[i]||'e';const img=k==='p'?S.photos[pc++]:'';return tile(k,'height:52px',img)});
@@ -1017,6 +1018,7 @@ SC.D7=()=>scr(puzzleBody()+scrim()+`<div class="sheet">${sheetHead('Rewards','D6
 /* E · Share progress */
 const shareTop=()=>`<div style="display:flex;gap:12px;align-items:center;width:100%"><i style="width:52px;height:52px;border-radius:8px;background:var(--sub);flex:none"></i><div style="display:flex;flex-direction:column;gap:2px"><p class="l15s">${esc(pname())}</p><p class="c13">${new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</p></div></div>`;
 SC.E1=()=>scr(`${sb()}${nb({l:'close',lgo:S.postBack||'D1',t:'New post'})}<div class="ct"><div class="mr2"><span class="av s40">${ini()}</span><div><p class="l15s">${S.signed?esc(S.name):'You'}</p><p class="c13m">Posting on <b style="color:var(--p);font-weight:600">${esc(pname())}</b></p></div></div>
+  ${S.postStep?`<div class="stepchip">${I.filecheck}<span>Finishes step: <b>${esc(S.postStep.t)}</b></span></div>`:''}
   ${field({label:'What did you make?',bind:'draft.body',ph:'A few words about today’s progress',multi:1})}
   ${S.draft.img?`<div class="uimg" style="height:200px;background-image:url(${S.draft.img})"><button type="button" aria-label="Remove image" data-act="rmimg" style="position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:18px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer">${I.close20}</button></div>`:''}
   <div class="lbl"><p class="l14s">Attachments</p><div class="att2"><button type="button" data-act="photo-upd">Photo</button><button type="button" data-act="soon">Audio</button><button type="button" data-act="photo-upd">Camera</button></div></div></div>
@@ -1111,7 +1113,7 @@ const NOTES={
  D12:'NEW · Change history grouped by day. Restore undoes a rename, a duration change, an added or deleted step, the cover or the project name.',
  D13:'NEW · Edit cover: upload an image, delete it, or pick one of 5 ready-made covers; rename the project. Both are logged in Change history.',
  D3:'CHANGED · Opens as a sheet over home when you mark the tiny step as done: the piece lands in the current picture. “See your puzzle” → Your rewards.',
- D5A:'Live: “Add” opens the photo picker; the photo becomes a tile in the puzzle.',
+ D5A:'Not reached from home any more: “Upload result” now opens New post, and posting finishes the step.',
  D6:'CHANGED · Your rewards (trophy on home). Pictures of 9 pieces, one piece per day with a tiny step; swipe to see earlier pictures. 6 special rewards: earned (purple), in progress (ring), not yet (grey). Settings and “How pieces work” removed.',
  D8:'CHANGED · Steps no longer add puzzle pieces; the card links to special rewards instead.',
  D61:'NEW · Moved here from the puzzle screen.',
@@ -1232,10 +1234,13 @@ const ACTS={
  stepdone:()=>{const c=curStep();if(!c)return;S.plan[c.pi].steps[c.si].dn=true;S.lastDone={t:c.t,photos:S.stepPhotos.length};S.pieces.push('s');logAdd('Finished: '+c.t,S.stepPhotos.at(-1));histAdd('Finished a step',`${c.t} · ${S.plan[c.pi].name}`);S.done++;S.stepPhotos=[];show('D8')},
  later:()=>{show('D1');toast('Saved. Pick it up whenever you’re ready.')},
  split:()=>{S.split=true;toast('AI would offer 2–4 smaller steps here (US-15)')},
- sharestep:()=>{S.postBack='D1';const d=S.lastDone;S.editAud=false;S.draft={title:'',body:d?d.t+': done.':'',img:S.photos.at(-1)&&d?.photos?S.photos.at(-1):''};show('E1')},
- newupdate:()=>{S.postBack=/^G/.test(S.cur)?'G1':'D1';S.editAud=false;S.draft={title:'',body:'',img:''};show('E1')},
+ sharestep:()=>{S.postStep=null;S.postBack='D1';const d=S.lastDone;S.editAud=false;S.draft={title:'',body:d?d.t+': done.':'',img:S.photos.at(-1)&&d?.photos?S.photos.at(-1):''};show('E1')},
+ uploadresult:()=>{const c=curStep();if(!c)return;S.postStep={pi:c.pi,si:c.si,t:c.t};S.postBack='D1';S.editAud=false;S.draft={title:'',body:c.t+': done.',img:''};show('E1')},
+ newupdate:()=>{S.postStep=null;S.postBack=/^G/.test(S.cur)?'G1':'D1';S.editAud=false;S.draft={title:'',body:'',img:''};show('E1')},
  publish:()=>{const aud=AUD[S.audience][0];if(S.editAud){S.updates[0].aud=S.audience;S.editAud=false;show('E5');toast(`Now visible to: ${aud}`);return}
-   const u={body:S.draft.body.trim(),date:'Just now',aud:S.audience,ts:Date.now()};if(S.draft.img)u.img=S.draft.img;S.updates.unshift(u);logAdd('Shared an update');S.draft={title:'',body:'',img:''};show('E5');if(S.audience===1)toast('Posted to your circle','See it','!seecircle');else if(S.audience===2)toast('Posted to Discover','See it','!seepublic');else toast('Saved to your timeline. Only you can see it','Change','!changeaud')},
+   const u={body:S.draft.body.trim(),date:'Just now',aud:S.audience,ts:Date.now()};if(S.draft.img)u.img=S.draft.img;S.updates.unshift(u);logAdd('Shared an update');const ps=S.postStep,st=ps&&S.plan[ps.pi]?.steps[ps.si];S.postStep=null;
+   if(st&&!st.dn){st.dn=true;if(u.img){S.photos.push(u.img);S.pieces.push('p')}S.lastDone={t:st.t,photos:u.img?1:0,posted:true};S.pieces.push('s');logAdd('Finished: '+st.t,u.img);histAdd('Finished a step',`${st.t} · ${S.plan[ps.pi].name}`);S.done++;S.draft={title:'',body:'',img:''};show('D8')}
+   else {S.draft={title:'',body:'',img:''};show('E5')}if(S.audience===1)toast('Posted to your circle','See it','!seecircle');else if(S.audience===2)toast('Posted to Discover','See it','!seepublic');else toast('Saved to your timeline. Only you can see it','Change','!changeaud')},
  newpost:()=>ACTS.newupdate(),
  noproject:()=>toast('Start a project first to post your progress'),
  commseen:()=>{S.commSeen=true;show('G1')},
