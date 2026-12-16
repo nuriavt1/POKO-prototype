@@ -409,6 +409,7 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .pst{display:flex;align-items:flex-start;gap:8px;width:100%;background:none;border:0;padding:0 0 0 6px;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .pst .x{flex:1;display:flex;flex-direction:column;min-width:0}.pst .t{font-size:15px;line-height:20px}.pst .m{font-size:13px;line-height:18px;color:var(--s)}
 .pst svg{width:18px;height:18px;flex:none;opacity:.7;margin-top:1px}
+.pst.ed .t,.pst.ed .m{color:var(--a)}.pst .edt{font-size:11px;color:var(--a);margin-top:3px;flex:none}
 .addst{margin-top:14px;height:34px;width:100%;border:1px dashed var(--bd);border-radius:8px;background:none;display:flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:15px;color:var(--s);cursor:pointer}
 .addst svg{width:20px;height:20px}
 .ba.two{flex-direction:row}.ba.two .btn{flex:1;min-width:0;padding:0 12px}
@@ -419,6 +420,12 @@ body.solo.narrow .app,body.solo.narrow .stage{height:100%;overflow:hidden}
 .chip.on.blk{background:var(--p);border-color:var(--p);color:#fff}
 .sheetact{display:flex;gap:12px;align-items:center}.sheetact .btn{flex:1}
 .trash{flex:none;width:52px;height:52px;border:1.5px solid var(--p);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* Dec redesign · Tiny Step: pick several small tasks */
+.bit{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px 10px 16px;border:1px solid var(--bd);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bit.on{background:var(--a-soft);border:1.5px solid var(--a);padding:9.5px 11.5px 9.5px 15.5px}
+.bit .t{flex:1;font-size:16px;line-height:21px;min-width:0}.bit.on .t{font-weight:500}
+.bdur{appearance:none;-webkit-appearance:none;border:1px solid var(--bd);border-radius:8px;height:28px;padding:0 26px 0 10px;font:inherit;font-size:13px;color:var(--p);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%231A1A1A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center;cursor:pointer}
+.addst.addbit{height:56px;margin-top:0;font-size:16px;border-radius:12px}
 /* hidden test menu (two-finger hold) and the test-mode banner */
 #tmenu{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font-family:var(--ui)}
 #tmenu[hidden],#tbanner[hidden]{display:none}
@@ -507,6 +514,8 @@ const TEMPL=[
  [['Research',[['Collect 5 references',20],['Write the brief in 5 lines',20],['Pick one direction',15]]],['Concepts',[['Rough concepts for {x1}',40],['Refine {x1}',40],['Rough concepts for {x2}',40],['Refine {x2}',40]]],['Final',[['Final version of all {xs}',90],['Prepare files to show',45],['Final check',30]]]],
  [['Ideas',[['Collect 5 reference photos',20],['Take {N} quick test shots',40],['Pick one idea per {x}',15]]],['Shooting',[['Plan the shoot for {x1}',25],['Shoot {x1}',60],['Plan the shoot for {x2}',25],['Shoot {x2}',60]]],['Editing',[['Edit {x1}',45],['Edit {x2}',45],['Pick the final {xs}',30]]]],
  [['Start',[['Gather what you need',20],['Make a first rough version',40],['Decide what “good enough” means',15]]],['Making',[['Work on {x1}',45],['Review {x1}',20],['Work on {x2}',45],['Review {x2}',20]]],['Finishing',[['Polish',60],['Get feedback from one person',20],['Wrap it up',30]]]]];
+/* the second plan: "Generate new plan" switches between TEMPL (plan 1) and this one (plan 2) */
+const TEMPL_B=[['Warm up',[['Spend 20 minutes exploring freely',20],['Write what your {xs} should feel like',15],['Choose the first {x} to make',10]]],['First versions',[['Quick first version of {x1}',45],['Quick first version of {x2}',45],['Note one fix for each',15],['Show them to a friend',0]]],['Polish & share',[['Fix and finish {x1}',60],['Fix and finish {x2}',60],['Share your {xs}',15]]]];
 const ROUTS=[
  [['Open the file, change one thing','≈ 2 min · Works on tired days','Keeps the project familiar.',2],['Save one reference','≈ 1 min · Can do from your phone','Feeds the idea without making.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]],
  [['Open the project, loop 8 bars','≈ 2 min · Works on tired days','Keeps the song in your ears.',2],['Hum one idea into a voice memo','≈ 1 min · Can do from your phone','Ideas stay, even small ones.',1],['Leave a note for next time','≈ 1 min · Any energy level','Your next session starts easier.',1]],
@@ -532,9 +541,8 @@ function genPlan(){
   const t=S.ptype??5, g=goalParts(), k=SCALE[S.time??1]*(S.light?.75:1);
   const x1=g.n>=2?`${g.x} #1`:`the ${g.x}`, x2=g.n>=2?`${g.x} #2`:`the ${g.x}, second pass`;
   const fill=s=>s.replace('{N}',g.n).replace(/\{x1\}/g,x1).replace(/\{x2\}/g,x2).replace(/\{xs\}/g,g.xs).replace(/\{x\}/g,g.x);
-  return TEMPL[t].map(([name,steps],pi)=>{
-    let st=steps.map(([s,m])=>({t:fill(s),m:Math.max(5,Math.round(m*k/5)*5)}));
-    if(pi===1&&S.variant) st=[st[0],st[2],st[1],st[3]];
+  return (S.variant?TEMPL_B:TEMPL[t]).map(([name,steps],pi)=>{
+    let st=steps.map(([s,m])=>({t:fill(s),m:m?Math.max(5,Math.round(m*k/5)*5):0}));
     if(S.light&&pi>0) st=st.slice(0,st.length-1);
     return {name:fill(name).replace(/^./,c=>c.toUpperCase()),steps:st};
   });
@@ -548,7 +556,7 @@ const planHours=()=>allSteps().reduce((a,s)=>a+s.m,0)/60;
 const weeks=()=>Math.max(1,Math.ceil(planHours()/WEEKLY[S.time??1]));
 const first=()=>(S.name||'').split(' ')[0];
 const routineList=()=>ROUTS[S.ptype??5];
-const routineNow=()=>S.routine===3?{t:S.routineText||'My own routine',dur:'≈ 2 min'}:(()=>{const r=routineList()[Math.max(S.routine,0)];return {t:r[0],dur:`≈ ${r[3]} min`}})();
+const routineNow=()=>S.bits?.length?{t:S.bits[0].t,dur:`≈ ${S.bits[0].m} min`+(S.bits.length>1?` · +${S.bits.length-1} more`:'')}:S.routine===3?{t:S.routineText||'My own routine',dur:'≈ 2 min'}:(()=>{const r=routineList()[Math.max(S.routine,0)];return {t:r[0],dur:`≈ ${r[3]} min`}})();
 const pname=()=>S.pname||'My project';
 const typeLabel=()=>S.ptype!=null?`${TYPES[S.ptype]} project`:'Personal project';
 
@@ -683,7 +691,7 @@ SC.B1=()=>scr(`${sb()}${nb({t:esc(pname())})}<div class="ct g12"><p class="h24">
 const fmtDur=m=>!m?'Free':m<60?`${m} min`:m%60===0?(m===60?'1 hour':`${m/60} hours`):`${Math.floor(m/60)} h ${m%60} min`;
 const openSet=()=>Array.isArray(S.openSet)?S.openSet:(S.openSet=[0]);
 function planBase(){
-  const step=(s,pi,si)=>`<button type="button" class="pst" data-edit="${pi}-${si}"><span class="x"><span class="t">${esc(s.t)}</span><span class="m">${fmtDur(s.m)}</span></span>${I.pencil}</button>`;
+  const step=(s,pi,si)=>`<button type="button" class="pst${s.ed?' ed':''}" data-edit="${pi}-${si}"><span class="x"><span class="t">${esc(s.t)}</span><span class="m">${fmtDur(s.m)}</span></span>${s.ed?'<span class="edt">Edited</span>':''}${I.pencil}</button>`;
   const last=S.plan.length-1;
   const phase=(p,pi)=>{const open=openSet().includes(pi);
     return `<div class="pph${pi===last?' last':''}"><div class="prail"><span class="pnode">${pi+1}</span><b></b></div><div class="pbody"><button type="button" class="phd" data-phase="${pi}" aria-expanded="${open}"><span class="n">Phase ${pi+1} · ${esc(p.name)}</span><span class="c">${p.steps.length} steps</span>${I.chev.replace('<svg',`<svg class="chv${open?' up':''}"`)}</button>${open?`<div class="psteps">${p.steps.map((s,si)=>step(s,pi,si)).join('')}</div><button type="button" class="addst" data-addstep="${pi}">${I.plus}Add a step</button>`:''}</div></div>`};
@@ -704,28 +712,31 @@ SC.B3=()=>{const STD=[10,20,40,60,0],m=S.edit.m,custom=!STD.includes(m),epi=S.ed
   <div class="tf"><span class="l14s">Step name</span><span class="inp"><input data-bind="edit.t" value="${esc(S.edit.t)}" placeholder="What will you do?" autocomplete="off"><button type="button" class="clr" aria-label="Clear" data-act="clearstep">${I_XC}</button></span></div>
   <div class="lbl"><p class="l14s">How long will it take?</p><div class="chips">${[10,20,40,60].map(d=>chip(d<60?d+' min':'1 h',m===d,`data-dur="${d}"`)).join('')}${chip(custom?'Custom · '+fmtDur(m):'Custom',custom,'data-act="customdur"')}${chip('Free',m===0,'data-dur="0"')}</div></div>
   <div class="sheetact"><button type="button" class="trash" aria-label="${S.adding?'Cancel':'Delete step'}" data-act="${S.adding?'closesheet':'delstep'}">${I_TRASH}</button>${btn('Save step','p','!savestep',' data-req="edit.t"')}</div>${hi()}</div>`,'hassheet')};
-/* C · Stupid Routine */
-const EXPL='A 1–2 minute action for days when real work feels like too much.';
-const routineIntro=()=>`<p class="h24">Pick one tiny thing for low-energy days</p><p class="b15">${EXPL}</p>`;
-function routineBody(sel,onb){
-  const card=(r,i)=>{const on=i===sel;return `<button type="button" class="rc${on?' sel':''}" data-pick="${i}">${on?I.radioOn:I.radioOff}<span class="x"><span class="tt"><p class="l16s">${r[0]}</p>${on?'<span class="tag dk">Selected</span>':''}</span><p class="c13m">${r[1]}</p></span></button>`};
-  const own=S.routine===3&&S.routineText?`<button type="button" class="rc${sel===3?' sel':''}" data-pick="3">${sel===3?I.radioOn:I.radioOff}<span class="x"><span class="tt"><p class="l16s">${esc(S.routineText)}</p>${sel===3?'<span class="tag dk">Selected</span>':''}</span><p class="c13m">Your own</p></span></button>`:'';
-  return `${sb()}${nb({l:'back',lgo:onb?'B2':'D1',t:'Stupid Routine',r:'Skip',rgo:onb?'!finishonb':'D1'})}<div class="ct g12">${routineIntro()}<div style="display:flex;flex-direction:column;gap:8px">${routineList().map(card).join('')}${own}</div>
-  <div style="display:flex;gap:24px">${ta('Show other ideas','!otherideas',I.refresh)}${ta('Write my own','!writeown',I.pencil)}</div></div>
-  ${sel<0?`<div class="ba"><p class="c13m">Select one routine to continue</p>${btn('Use this routine','d')}</div>`:`<div class="ba">${btn('Use this routine','p','!finishonb')}</div>`}${hi()}`;
+/* C · Tiny Step */
+const EXPL='Pick a few tasks you can do in just a couple minutes to keep your project going.';
+const routineIntro=()=>`<div style="display:flex;flex-direction:column;gap:6px"><p class="h24">Make a plan for your low energy days</p><p class="b15">${EXPL}</p></div>`;
+/* Tiny Steps: several small tasks, each with its own duration */
+const bitSel=()=>Array.isArray(S.bitSel)?S.bitSel:(S.bitSel=[]);
+const bitItems=()=>routineList().map((r,i)=>({k:'s'+i,t:r[0],m:r[3]})).concat((S.ownBits||[]).map((t,i)=>({k:'o'+i,t,m:2}))).map(b=>({...b,m:(S.bitDur||{})[b.k]??b.m}));
+const BITMIN=[1,2,3,5];
+function routineBody(onb){
+  const sel=bitSel();
+  const card=b=>{const on=sel.includes(b.k);return `<div class="bit${on?' on':''}" role="button" tabindex="0" aria-pressed="${on}" data-bit="${b.k}"><span class="t">${esc(b.t)}</span><span class="bsel"><select class="bdur" data-bitdur="${b.k}" aria-label="How long">${[...new Set([...BITMIN,b.m])].sort((x,y)=>x-y).map(m=>`<option value="${m}"${m===b.m?' selected':''}>${m} min</option>`).join('')}</select></span></div>`};
+  return `${sb()}${nb({l:'back',lgo:onb?'B2':'D1',t:'Tiny Step'})}<div class="ct g12">${routineIntro()}<div style="display:flex;flex-direction:column;gap:8px">${bitItems().map(card).join('')}<button type="button" class="addst addbit" data-act="writeown">${I.plus}Write my own</button></div></div>
+  <div class="ba two">${btn('Skip','s lite2',onb?'!finishonb':'D1')}${sel.length?btn('Save tasks','p','!savebits'):btn('Save tasks','d')}</div>${hi()}`;
 }
-SC.C3P=()=>scr(routineBody(S.routine,true));
-SC.C1=()=>scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Stupid Routine',r:'Skip',rgo:'D1'})}<div class="ct g12">${routineIntro()}
+SC.C3P=()=>scr(routineBody(true));
+SC.C1=()=>{S.bitSel=(S.bits||[]).map(b=>b.k);return scr(`${sb()}${nb({l:'back',lgo:'D1',t:'Tiny Step'})}<div class="ct g12">${routineIntro()}
   <div style="display:flex;gap:10px;align-items:center">${I.spinner}<p class="l14m">Finding tiny actions that fit your project…</p></div>${[0,1,2].map(()=>`<div class="sk"><i style="width:200px"></i><i style="width:140px"></i><i style="width:240px"></i></div>`).join('')}</div>
-  <div class="ba">${btn('Use this routine','d')}</div>${hi()}`);
-SC.C2=()=>scr(routineBody(-1,false));
-SC.C3=()=>scr(routineBody(Math.max(S.routine,0),false));
-SC.C4=()=>scr(routineBody(S.routine,!S.onbDone)+scrim()+`<div class="sheet">${sheetHead('Make it yours',S.onbDone?'C3':'C3P')}
-  ${field({label:'Your routine',bind:'routineDraft',ph:'Something you can do in 2 minutes',helper:'Keep it small enough to do in under 5 minutes.'})}
+  <div class="ba two">${btn('Skip','s lite2','D1')}${btn('Save tasks','d')}</div>${hi()}`)};
+SC.C2=()=>scr(routineBody(false));
+SC.C3=()=>scr(routineBody(false));
+SC.C4=()=>scr(routineBody(!S.onbDone)+scrim()+`<div class="sheet">${sheetHead('Make it yours',S.onbDone?'C3':'C3P')}
+  ${field({label:'Your Tiny Step',bind:'routineDraft',ph:'Something you can do in 2 minutes',helper:'Keep it small enough to do in under 5 minutes.'})}
   <div style="display:flex;flex-direction:column"><p class="l14s">Reminders</p>
   <button type="button" class="ro" data-act="nudge-0">${S.nudge?I.radioOff:I.radioOn}<span class="x"><p style="font-weight:500;font-size:16px">No reminders</p><p class="c13">I’ll find it on my project page.</p></span></button>
   <button type="button" class="ro" data-act="nudge-1">${S.nudge?I.radioOn:I.radioOff}<span class="x"><p style="font-weight:500;font-size:16px">A gentle nudge</p><p class="c13">Only if I haven’t opened the project in 3 days.</p></span></button></div>
-  <div style="display:flex;flex-direction:column;gap:8px">${btn('Save routine','p','!saveroutine',' data-req="routineDraft"')}${btn('Cancel','t',S.onbDone?'C3':'C3P')}</div>${hi()}</div>`,'hassheet');
+  <div style="display:flex;flex-direction:column;gap:8px">${btn('Add Tiny Step','p','!saveroutine',' data-req="routineDraft"')}${btn('Cancel','t',S.onbDone?'C3':'C3P')}</div>${hi()}</div>`,'hassheet');
 /* D · Home & rewards */
 function puzzlePrev(newN){
   const cells=Array.from({length:8},(_,i)=>S.pieces[i]||'e');
@@ -733,9 +744,9 @@ function puzzlePrev(newN){
 }
 function routineHome(){
   const r=routineNow();
-  if(S.routine<0) return `<div class="card m"><p class="ov">For low-energy days</p><p class="t17">Set up a Stupid Routine</p><p class="c13m">A 2-minute action for days when the main step feels like too much.</p><div style="height:8px"></div>${btn('Choose a routine','s','C1')}</div>`;
-  if(S.routineDone) return `<div class="card m" style="flex-direction:row;gap:12px;align-items:flex-start">${I.check()}<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p class="l15s">Stupid Routine: done for today</p><div style="display:flex;gap:6px;align-items:center">${tile('r','width:16px;height:16px')}<p class="c13m">+1 piece in your puzzle</p></div></div><button type="button" class="l15s" style="background:none;border:0;cursor:pointer;padding:0" data-act="undoroutine">Undo</button></div>`;
-  return `<div class="card m" data-act="openroutine" style="cursor:pointer"><p class="ov">Low on energy? Your Stupid Routine</p><p class="t17">${esc(r.t)}</p><p class="c13m">${r.dur}</p><div class="acts">${btn('Mark as done','p','!routinedone')}</div></div>`;
+  if(S.routine<0) return `<div class="card m"><p class="ov">For low-energy days</p><p class="t17">Set up your Tiny Steps</p><p class="c13m">2-minute actions for days when the main step feels like too much.</p><div style="height:8px"></div>${btn('Choose Tiny Steps','s','C1')}</div>`;
+  if(S.routineDone) return `<div class="card m" style="flex-direction:row;gap:12px;align-items:flex-start">${I.check()}<div style="flex:1;display:flex;flex-direction:column;gap:2px"><p class="l15s">Tiny Step: done for today</p><div style="display:flex;gap:6px;align-items:center">${tile('r','width:16px;height:16px')}<p class="c13m">+1 piece in your puzzle</p></div></div><button type="button" class="l15s" style="background:none;border:0;cursor:pointer;padding:0" data-act="undoroutine">Undo</button></div>`;
+  return `<div class="card m" data-act="openroutine" style="cursor:pointer"><p class="ov">Low on energy? Your Tiny Step</p><p class="t17">${esc(r.t)}</p><p class="c13m">${r.dur}</p><div class="acts">${btn('Mark as done','p','!routinedone')}</div></div>`;
 }
 function nextStepCard(){
   const c=curStep();
@@ -777,7 +788,7 @@ function puzzleBody(){
   <div style="display:flex;flex-direction:column;gap:6px;width:100%">${rows}</div>${ta('How do I earn pieces?','D61',I.info)}</div>${hi()}`;
 }
 SC.D6=()=>scr(puzzleBody());
-SC.D61=()=>scr(`${sb()}${nb({l:'back',lgo:'D6',t:'How pieces work'})}<div class="ct"><div style="display:flex;flex-direction:column;gap:8px;width:100%"><p class="l15s">Every piece comes from something you did</p>${legend('s','Step piece','Finish a step')}${legend('p','Photo tile','Add what you made · once per step')}${legend('r','Routine piece','Do your Stupid Routine · once a day')}${legend('v','Visit piece','Open your project · once a day')}</div>
+SC.D61=()=>scr(`${sb()}${nb({l:'back',lgo:'D6',t:'How pieces work'})}<div class="ct"><div style="display:flex;flex-direction:column;gap:8px;width:100%"><p class="l15s">Every piece comes from something you did</p>${legend('s','Step piece','Finish a step')}${legend('p','Photo tile','Add what you made · once per step')}${legend('r','Tiny Step piece','Do a Tiny Step · once a day')}${legend('v','Visit piece','Open your project · once a day')}</div>
   ${info('Pieces never disappear. Missing a day costs nothing.')}</div>${hi()}`);
 SC.D7=()=>scr(puzzleBody()+scrim()+`<div class="sheet">${sheetHead('Rewards','D6')}${setRow('Puzzle and pieces','Show the puzzle and earn pieces for your work.','on','puz')}${setRow('Celebration animations','Turned off automatically when Reduce Motion is on.','on','cel')}${setRow('Daily piece reminder','Off by default. We never notify you about missed days.','off','rem')}
   <div>${btn('Done','p','D6')}</div>${hi()}</div>`,'hassheet');
@@ -802,16 +813,16 @@ SC.F1=()=>scr(`${sb()}${nb({t:'Profile',ricon:'settings',rgo:'F3'})}<div class="
 SC.F2=()=>scr(`${sb()}${nb({l:'back',lgo:'F1',t:'Project'})}<div class="ct">${ill('Project cover',180)}<div style="display:flex;flex-direction:column;gap:4px;text-align:center"><p class="h24">${esc(pname())}</p><p class="b15">${esc(S.goal)}</p>${S.ptype!=null?`<p class="l14m">#${TYPES[S.ptype]}</p>`:''}</div>
   <div style="display:flex;flex-direction:column">${S.updates.length?S.updates.map((u,i)=>(i?'<div class="div"></div>':'')+updCard(u)).join(''):info('Updates you share show up here.')}</div></div>${tabbar('profile')}${hi()}`);
 SC.F3=()=>scr(`${sb()}${nb({l:'back',lgo:'F1',t:'Configuration'})}<div class="ct"><div class="card m" style="gap:12px">${S.signed?`<div style="display:flex;gap:12px;align-items:center"><span class="av s56">${ini()}</span><div style="display:flex;flex-direction:column;gap:2px"><p class="t17">${esc(S.name)}</p><p class="b14">${esc(S.email)}</p></div></div>`:`<p class="t17">Keep your project safe</p><p class="b14">Right now it lives only on this phone. Sign in to keep it on any device.</p>${btn(gmark()+'Continue with Google','p gbtn','!linkgoogle')}`}</div><p class="h20">Settings</p>
-  <div style="display:flex;flex-direction:column;width:100%">${setRow('Gentle reminders','A nudge to return, without the guilt','off','gentle')}<div class="div"></div>${setRow('Stupid Routine','Small actions for low-energy days','chev',null,'C2')}<div class="div"></div>${setRow('Account & privacy','','chev',null,'!soon')}<div class="div"></div>${setRow('Help & feedback','','chev',null,'!soon')}</div>${ta('Delete my data and start over','!resetall')}</div>${tabbar('profile')}${hi()}`);
+  <div style="display:flex;flex-direction:column;width:100%">${setRow('Gentle reminders','A nudge to return, without the guilt','off','gentle')}<div class="div"></div>${setRow('Tiny Step','Small actions for low-energy days','chev',null,'!openroutine')}<div class="div"></div>${setRow('Account & privacy','','chev',null,'!soon')}<div class="div"></div>${setRow('Help & feedback','','chev',null,'!soon')}</div>${ta('Delete my data and start over','!resetall')}</div>${tabbar('profile')}${hi()}`);
 SC.G1=()=>{const mine=S.updates.filter(u=>u.aud>0);return scr(`${sb()}${nb({t:'Community'})}<div class="ct" style="gap:0">${info('You see updates from your circle. Your own updates are only visible to you unless you choose otherwise.')}
   ${mine.map(u=>updCard(u,{ini:ini(),n:'You'})+'<div class="div"></div>').join('')}${updCard({body:'Kept the hand-lettered title and dropped the photo. Feels calmer now.',date:'2 h ago',img:''},{ini:'MR',n:'Maya R.'})}<div class="div"></div>${updCard({body:'Recorded a rough take on my phone. Not pretty, but it exists.',date:'Yesterday',img:''},{ini:'JT',n:'Jon T.'})}</div>${tabbar('community')}${hi()}`)};
 
 /* ---------- flow map ---------- */
 const ROWS=[
  ['A','Onboarding & sign-in','Intro → Welcome → Google → project setup (or Skip)',[['A0','App launch'],['A1a','Intro 1 · the loop',1],['A1b','Intro 2 · Bits',1],['A1c','Intro 3 · the puzzle',1],['A1','Welcome / sign-in'],['A2','Pick a Google account'],['A2b','Google · other account'],['A3','Your name (guests only)'],['A4','Let’s set up your project'],['A5','Project type'],['A6','Project stage',1],['A7','Name project'],['A8','Time per week'],['F4','Your projects — none yet']]],
- ['B','AI plan','Generating → review → change / edit → ready → routine',[['B1','Building the plan'],['B2','Plan review',1],['B3','Edit step (sheet)',1],['C3P','Pick a routine (onboarding)']]],
- ['C','Stupid Routine setup','From the routine card on home or Settings',[['C1','Suggestions loading'],['C2','Routine suggestions'],['C3','Routine selected'],['C4','Write my own (sheet)']]],
- ['D','Project home & rewards','Daily loop: step, routine, today’s piece, puzzle',[['D1','Project home'],['D2','Home — routine done'],['D3','Today’s piece',1],['D4','Home — piece added'],['D5A','Step detail'],['D5','Step — photo tile earned'],['D8','Step done'],['D6','Your puzzle'],['D61','How pieces work',1],['D7','Reward settings (sheet)']]],
+ ['B','AI plan','Generating → review → edit → Tiny Steps',[['B1','Building the plan'],['B2','Plan review',1],['B3','Edit step (sheet)',1],['C3P','Pick Tiny Steps (onboarding)',1]]],
+ ['C','Tiny Step setup','From the Tiny Step card on home or Settings',[['C1','Suggestions loading'],['C2','Tiny Step suggestions'],['C3','Tiny Steps selected',1],['C4','Write my own (sheet)']]],
+ ['D','Project home & rewards','Daily loop: step, Tiny Step, today’s piece, puzzle',[['D1','Project home'],['D2','Home — Tiny Step done'],['D3','Today’s piece',1],['D4','Home — piece added'],['D5A','Step detail'],['D5','Step — photo tile earned'],['D8','Step done'],['D6','Your puzzle'],['D61','How pieces work',1],['D7','Reward settings (sheet)']]],
  ['E','Share progress','Write what you made → who sees it → timeline',[['E1','New update'],['E31','Who can see it',1],['E5','Project updates']]],
  ['F','Profile, settings & community','',[['F1','Profile'],['F2','Project page'],['F3','Configuration'],['G1','Community']]]];
 const NAMES={};ROWS.forEach(r=>r[3].forEach(s=>NAMES[s[0]]=s));
@@ -834,9 +845,9 @@ const NOTES={
  B2:'CHANGED · Phases on a numbered rail; several can be open at once. Pencil on each step → Edit step. Dashed “Add a step” per phase. “Generate new plan” rebuilds it (asks first if you edited); “Choose this plan” → Bits.\n⚠ Not designed: AI failure, “Replace your edits?” screen, AI chat.',
  B3:'CHANGED · Phase row moves the step to another phase. Clear button in the name. Durations: 10 / 20 / 40 min, 1 h, Custom, Free. Trash deletes (with Undo).',
  B21:'NEW · Plan actions in one sheet. “Make it lighter” and “Get a different plan” rebuild the plan for real here.',
- C3P:'CHANGED · Last onboarding step. “Use this routine” or “Skip” → Project home. “Customize it first” removed: “Write my own” opens the sheet.',
- C2:'CHANGED · Shorter: no “Based on” chip, cards show only the action and its time. “Use this routine” → home (confirmation screen removed).',
- D1:'Live: next step, phase progress, routine and recent progress all come from your answers and actions.\nPrototype: the puzzle card sits under the routine card as soon as there are pieces, so the next step never moves. In Figma it is only on D4, above the next step — decide which.',
+ C3P:'CHANGED · Tiny Step. Pick several tasks; each has its own duration menu. “Write my own” adds one. “Save tasks” (needs one) or “Skip” → Project home.',
+ C2:'CHANGED · Same Tiny Step screen as onboarding, from the home card or Settings. Saved tasks come back selected.',
+ D1:'Live: next step, phase progress, Tiny Step and recent progress all come from your answers and actions.\nPrototype: the puzzle card sits under the Tiny Step card as soon as there are pieces, so the next step never moves. In Figma it is only on D4, above the next step — decide which.',
  D3:'NEW · Today’s piece is its own short moment when the app opens, not a card on top of home. ⚠ 10 fixed. Reach it with “Next day” below the phone.',
  D5A:'Live: “Add” opens the photo picker; the photo becomes a tile in the puzzle.',
  D6:'CHANGED · The puzzle screen shows only the puzzle. “How you earn pieces” moved to D6.1.',
@@ -912,23 +923,23 @@ const ACTS={
  variant:()=>{S.variant=S.variant?0:1;show('B1');setTimeout(()=>toast('Here’s a different version'),2300)},
  prio:()=>toast('Priorities: coming later in the plan editor'),
  addstep:()=>{const pi=Math.max(S.openPhase,0);S.editIdx=`${pi}-${S.plan[pi].steps.length}`;S.edit={t:suggestStep(pi),m:20,pi};S.adding=true;show('B3')},
- savestep:()=>{S.adding=false;const [pi,si]=S.editIdx.split('-').map(Number);const st=S.plan[pi].steps;const v={t:S.edit.t.trim(),m:S.edit.m};const np=S.edit.pi??pi;
+ savestep:()=>{S.adding=false;const [pi,si]=S.editIdx.split('-').map(Number);const st=S.plan[pi].steps;const old=st[si];const v={t:S.edit.t.trim(),m:S.edit.m,ed:!old||old.ed||old.t!==S.edit.t.trim()||old.m!==S.edit.m||(S.edit.pi??pi)!==pi};const np=S.edit.pi??pi;
    if(np!==pi){if(si<st.length)st.splice(si,1);S.plan[np].steps.push(v);if(!openSet().includes(np))openSet().push(np)}else if(si<st.length)st[si]=v;else st.push(v);
    S.edited=true;show('B2');toast(np!==pi?`Step moved to ${esc(S.plan[np].name)}`:'Step saved')},
  cyclephase:()=>{S.edit.pi=((S.edit.pi??0)+1)%S.plan.length;show('B3')},
  clearstep:()=>{S.edit.t='';show('B3');phone.querySelector('[data-bind="edit.t"]')?.focus()},
  customdur:()=>{const v=prompt('How many minutes will it take?',String(S.edit.m||30));if(v===null)return;const n=Math.round(+String(v).replace(',','.'));if(!(n>=0&&n<=600)){toast('Type a number of minutes');return}S.edit.m=n;show('B3')},
- regen:()=>{if(S.edited&&!confirm('Generate a new plan? Your edits will be replaced.'))return;S.edited=false;ACTS.variant()},
+ regen:()=>{if(S.edited&&!confirm('Generate a new plan? Your edits will be replaced.'))return;S.edited=false;S.light=false;S.variant=S.variant?0:1;show('B1')},
  delstep:()=>{const [pi,si]=S.editIdx.split('-').map(Number);const removed=S.plan[pi].steps.splice(si,1)[0];S.edited=true;show('B2');S._undo=()=>{S.plan[pi].steps.splice(si,0,removed);show('B2')};toast('Step deleted','Undo','!undo')},
  undo:()=>S._undo&&S._undo(),
  startlater:()=>{S.onbDone=true;show('D1');toast('Plan saved. Start whenever you’re ready.')},
- finishonb:()=>{const first=!S.onbDone;S.onbDone=true;S.routineDone=false;show('D1');if(S.routine>=0)toast(first?'Your Stupid Routine is on your project page.':'Routine saved')},
- otherideas:()=>{const L=routineList();L.push(L.shift());S.routine=-1;show(S.cur==='C3P'?'C3P':'C1')},
- writeown:()=>{S.routineDraft=S.routine===3?S.routineText:'';show('C4')},
- saveroutine:()=>{S.routineText=S.routineDraft.trim();S.routine=3;ACTS.finishonb()},
+ finishonb:()=>{const first=!S.onbDone;S.onbDone=true;S.routineDone=false;show('D1');if(S.routine>=0)toast(first?'Your Tiny Steps are on your project page.':'Tiny Steps saved')},
+ writeown:()=>{S.routineDraft='';show('C4')},
+ saveroutine:()=>{const t=S.routineDraft.trim();if(!t)return;(S.ownBits=S.ownBits||[]).push(t);bitSel().push('o'+(S.ownBits.length-1));show(S.onbDone?'C3':'C3P')},
+ savebits:()=>{const sel=bitSel();S.bits=bitItems().filter(b=>sel.includes(b.k));if(!S.bits.length)return;S.routine=0;ACTS.finishonb()},
  'nudge-0':()=>{S.nudge=false;show('C4')}, 'nudge-1':()=>{S.nudge=true;show('C4')},
  closesheet:()=>{const b=S.cur==='C4'?(S.onbDone?'C3':'C3P'):SHEET_BASE[S.cur]; if(b) show(b)},
- routinedone:()=>{S.routineDone=true;S.pieces.push('r');logAdd('Stupid Routine: '+routineNow().t.replace(/^./,c=>c.toLowerCase()));show('D2')},
+ routinedone:()=>{S.routineDone=true;S.pieces.push('r');logAdd('Tiny Step: '+routineNow().t.replace(/^./,c=>c.toLowerCase()));show('D2')},
  undoroutine:()=>{if(!S.routineDone)return;S.routineDone=false;const i=S.pieces.lastIndexOf('r');if(i>=0)S.pieces.splice(i,1);S.log.shift();show('D1')},
  nextday:()=>{S.routineDone=false;S.log.forEach(l=>{l.n=0;if(l.d==='Just now')l.d='Yesterday'});show('D3')},
  addpiece:()=>{S.pieces.push('v');show('D4')},
@@ -943,7 +954,7 @@ const ACTS={
  publish:()=>{const aud=AUD[S.audience][0];if(S.editAud){S.updates[0].aud=S.audience;S.editAud=false;show('E5');toast(`Now visible to: ${aud}`);return}
    const u={body:S.draft.body.trim(),date:'Just now',aud:S.audience,ts:Date.now()};if(S.draft.img)u.img=S.draft.img;S.updates.unshift(u);logAdd('Shared an update');S.draft={title:'',body:'',img:''};show('E5');toast(`Posted · ${aud}`,'Change','!changeaud')},
  changeaud:()=>{S.editAud=true;S.audience=S.updates[0]?.aud||0;show('E31')},
- openroutine:()=>show('C2'),
+ openroutine:()=>{S.bitSel=(S.bits||[]).map(b=>b.k);show('C3')},
  soon:()=>toast('Not designed yet'),
  resetall:()=>{if(!confirm('Delete everything in Poko on this phone and start over? This can’t be undone.'))return;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(IMG_KEY)}catch(e){}RESUME=null;S=fresh();show('A0')},
  'tab-project':()=>show(S.noProject?'F4':'D1'),'tab-community':()=>show('G1'),'tab-profile':()=>show('F1')
@@ -953,6 +964,7 @@ function signIn(name,email){S.signed=true;S.guest=false;S.name=name;S.email=emai
   show('A4')}
 /* inputs */
 phone.addEventListener('focusin',e=>{if(e.target.dataset?.bind==='edit.t'&&S.adding)e.target.select()});
+phone.addEventListener('change',e=>{const k=e.target.dataset?.bitdur;if(!k)return;(S.bitDur=S.bitDur||{})[k]=+e.target.value;saveSoon()});
 phone.addEventListener('input',e=>{const b=e.target.dataset?.bind;if(!b)return;setB(b,e.target.value);refreshReq();saveSoon()});
 /* intro cards: swipe left / right */
 let swX=null,swY=null;
@@ -968,6 +980,7 @@ phone.addEventListener('click',e=>{
   const b0=e.target.closest('.btn.d'); if(b0){const f=phone.querySelector('[data-bind]');f&&f.focus();return}
   const an=e.target.closest('[data-ans]'); if(an){S[an.dataset.ans]=+an.dataset.v;an.classList.add('on');setTimeout(()=>{if(S.cur==='A5')show('A6');else if(S.cur==='A7'){S.light=false;S.variant=0;show('B1')}},220);return}
   const cz=e.target.closest('[data-choose]'); if(cz){S[cz.dataset.choose]=+cz.dataset.v;cz.parentElement.querySelectorAll('[data-choose]').forEach(c=>c.classList.toggle('on',c===cz));refreshReq();return}
+  const bc=e.target.closest('[data-bit]'); if(bc){if(e.target.closest('select'))return;const k=bc.dataset.bit,sel=bitSel(),i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else sel.push(k);show(S.cur==='C3P'?'C3P':'C3');return}
   const pick=e.target.closest('[data-pick]'); if(pick){S.routine=+pick.dataset.pick;show(S.cur==='C3P'?'C3P':'C3');return}
   const ph=e.target.closest('[data-phase]'); if(ph){const pi=+ph.dataset.phase,o=openSet(),i=o.indexOf(pi);if(i>=0)o.splice(i,1);else{o.push(pi);S.openPhase=pi}show('B2');return}
   const as=e.target.closest('[data-addstep]'); if(as){S.openPhase=+as.dataset.addstep;ACTS.addstep();return}
@@ -987,7 +1000,7 @@ function flash(){phone.classList.add('flash');setTimeout(()=>{if(!hotOn)phone.cl
 const map=document.getElementById('map'), pickEl=document.getElementById('pick');
 map.innerHTML=ROWS.map(r=>`<section class="row"><header><h3>${r[0]} · ${r[1]}</h3>${r[2]?`<p>${r[2]}</p>`:''}</header><ul>${r[3].map(s=>`<li><button type="button" data-jump="${s[0]}"><code>${s[0]}</code><span>${s[1]}</span>${s[2]?'<em class="added">new</em>':''}</button></li>`).join('')}</ul></section>`).join('');
 pickEl.innerHTML=ROWS.map(r=>`<optgroup label="${r[0]} · ${r[1]}">${r[3].map(s=>`<option value="${s[0]}">${s[0]} · ${s[1]}${s[2]?' (new)':''}</option>`).join('')}</optgroup>`).join('');
-function jump(id){ if(id==='F4'){S.noProject=true} else if(!/^A/.test(id)){S.noProject=false} if(['A4','A5','A6','A7','A8'].includes(id)){ if(!S.name){S.name='Alex Morgan';S.email='alex.morgan@gmail.com';S.signed=true} if(['A8'].includes(id)&&!S.pname){S.pname='Poster series'} if(['A6','A7','A8'].includes(id)&&S.ptype==null)S.ptype=0; if(['A7','A8'].includes(id)&&S.stage==null)S.stage=0; } if(id==='D2'&&!S.routineDone){if(S.routine<0)S.routine=0;S.routineDone=true;} if(id==='C3'&&S.routine<0)S.routine=0; if(id==='C4')S.routineDraft=S.routineText||''; if(id==='D8'&&!S.lastDone){S.lastDone={t:(curStep()||{t:'Step'}).t,photos:0}} if(id==='E31'&&!S.draft.body)S.draft.body='Work in progress'; if(id==='E5'&&!S.updates.length){S.updates.unshift({body:'Work in progress',date:'Just now',aud:0})} if((id==='B3')){S.adding=false;S.editIdx='0-1';S.plan.length||(S.plan=genPlan());const s=S.plan[0].steps[1];S.edit={t:s.t,m:40}} if(id==='A3'){S.guest=true;S.signed=false;S.askedName=true;S.name=''} show(id)}
+function jump(id){ if(id==='F4'){S.noProject=true} else if(!/^A/.test(id)){S.noProject=false} if(['A4','A5','A6','A7','A8'].includes(id)){ if(!S.name){S.name='Alex Morgan';S.email='alex.morgan@gmail.com';S.signed=true} if(['A8'].includes(id)&&!S.pname){S.pname='Poster series'} if(['A6','A7','A8'].includes(id)&&S.ptype==null)S.ptype=0; if(['A7','A8'].includes(id)&&S.stage==null)S.stage=0; } if(id==='D2'&&!S.routineDone){if(S.routine<0)S.routine=0;S.routineDone=true;} if(id==='C3'&&!bitSel().length)S.bitSel=['s0','s1']; if(id==='C4')S.routineDraft=S.routineText||''; if(id==='D8'&&!S.lastDone){S.lastDone={t:(curStep()||{t:'Step'}).t,photos:0}} if(id==='E31'&&!S.draft.body)S.draft.body='Work in progress'; if(id==='E5'&&!S.updates.length){S.updates.unshift({body:'Work in progress',date:'Just now',aud:0})} if((id==='B3')){S.adding=false;S.editIdx='0-1';S.plan.length||(S.plan=genPlan());const s=S.plan[0].steps[1];S.edit={t:s.t,m:40}} if(id==='A3'){S.guest=true;S.signed=false;S.askedName=true;S.name=''} show(id)}
 map.addEventListener('click',e=>{const b=e.target.closest('[data-jump]'); if(b) jump(b.dataset.jump)});
 pickEl.addEventListener('change',()=>jump(pickEl.value));
 let notesOn=false, hotOn=false;
